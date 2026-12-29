@@ -1,6 +1,7 @@
 ---
 // The CampusCrave prototype, running on this site. It is the only page that loads React.
 import '../campuscrave/page.css';
+import icon from '../campuscrave/icon.png?url';
 // '/' on the site's own domain, '/portfolio/' on the plain GitHub Pages address.
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 ---
@@ -14,8 +15,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
     <meta name="description" content="A working prototype of CampusCrave, a student concept for campus food delivery at La Trobe University. No real orders or payments." />
     <link rel="canonical" href={new URL('/campuscrave/', Astro.site)} />
     <meta name="theme-color" content="#1a1a1a" />
-    <link rel="icon" href={`${base}favicon.png`} sizes="32x32" type="image/png" />
-    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <link rel="icon" href={icon} type="image/png" />
   </head>
   <body>
     <header class="about-this">
