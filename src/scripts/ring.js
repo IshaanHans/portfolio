@@ -51,7 +51,7 @@ export function mount(root, options = {}) {
       p.append(back); faces[i].append(fog);
       // The far side shows the same picture, faded and the right way round, so no text is mirrored.
       const img = faces[i].querySelector('img');
-      const paint = () => { if (!img.currentSrc) return; const u = `url("${img.currentSrc}")`; back.style.backgroundImage = u; if ('cutout' in p.dataset) p.style.setProperty('--cut', u); };
+      const paint = () => { if (!img.currentSrc) return; const u = `url("${img.currentSrc}")`; back.style.backgroundImage = u; };
       paint(); on(img, 'load', paint); // also fires when <picture> swaps for dark mode
       return { back, fog, shown: -1 };
     });
@@ -277,7 +277,7 @@ export function mount(root, options = {}) {
         off.abort(); io.disconnect(); ro.disconnect(); cancelAnimationFrame(frame); if (g) cancelAnimationFrame(g.draw);
         delete root.dataset.mode; root.removeAttribute('tabindex'); delete stage.dataset.dragging;
         track.style.transform = stage.style.perspective = stage.style.perspectiveOrigin = '';
-        panels.forEach((p, i) => { p.style.transform = ''; p.style.removeProperty('--cut'); p.removeAttribute('aria-hidden'); p.removeAttribute('data-front'); faces[i].removeAttribute('tabindex'); added[i].back.remove(); added[i].fog.remove(); });
+        panels.forEach((p, i) => { p.style.transform = ''; p.removeAttribute('aria-hidden'); p.removeAttribute('data-front'); faces[i].removeAttribute('tabindex'); added[i].back.remove(); added[i].fog.remove(); });
       },
     };
   }

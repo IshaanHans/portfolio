@@ -10,8 +10,10 @@ import headshot from '../assets/headshot.png';
 import icon from '../assets/icon.png?url';
 import crmLight from '../assets/crm-light.png';
 import crmDark from '../assets/crm-dark.png';
-import crmFunnelLight from '../assets/crm-funnel-light.png';
-import crmFunnelDark from '../assets/crm-funnel-dark.png';
+import crmLiveLight from '../assets/crm-live-dashboard-light.png';
+import crmLiveDark from '../assets/crm-live-dashboard-dark.png';
+import crmAiLight from '../assets/crm-live-ai-light.png';
+import crmAiDark from '../assets/crm-live-ai-dark.png';
 import crmPhoneLight from '../assets/crm-phone-light.png';
 import crmPhoneDark from '../assets/crm-phone-dark.png';
 import pidogKit from '../assets/pidog-kit.webp';
@@ -37,7 +39,6 @@ const projects = [
 const [crm, dog, crave] = projects;
 
 const dogAlt = 'The PiDog robot dog: a metal body with a Raspberry Pi on its back, two round sensors for eyes, a camera for a nose and a strip of coloured lights on its chest.';
-const crmAlt = 'Broker CRM dashboard with total leads, signed leads, premium, a pipeline funnel and a chart of leads created and signed each month.';
 
 const screens = [
   { src: craveHome, view: 'Home', alt: 'CampusCrave home screen: a search box, a free delivery deal and restaurant categories.' },
@@ -47,10 +48,10 @@ const screens = [
 
 // The screens on the ring, in order. Each project's screens sit together.
 const ring = [
-  { project: crm, view: 'Dashboard', themed: [crmLight, crmDark], alt: crmAlt, phoneRatio: 1.15 },
+  { project: crm, view: 'Dashboard', themed: [crmLiveLight, crmLiveDark], alt: 'Broker CRM dashboard with total leads, signed leads and premium, a box for asking Claude about the pipeline, a pipeline funnel and a chart of leads by month.' },
+  { project: crm, view: 'AI client summary', themed: [crmAiLight, crmAiDark], alt: 'A fictional lead in Broker CRM, with a client summary and suggested next step written by Claude, and a warning that the quote is overdue for follow-up.' },
   { project: crm, view: 'Phone', themed: [crmPhoneLight, crmPhoneDark], alt: 'Broker CRM on a phone.' },
-  { project: crm, view: 'Pipeline funnel', themed: [crmFunnelLight, crmFunnelDark], alt: 'Pipeline funnel: 120 cold leads, 93 sent an outbound message, 63 sent a quote and 31 signed.' },
-  { project: dog, view: 'The kit', credit: 'Photo: SunFounder', src: pidogKit, alt: dogAlt, height: 1.12, cutout: true },
+  { project: dog, view: 'The kit', credit: 'Photo: SunFounder', src: pidogKit, alt: dogAlt, card: true },
   ...screens.map((s) => ({ project: crave, ...s })),
 ];
 

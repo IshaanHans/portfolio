@@ -11,9 +11,7 @@ interface Panel {
   alt: string;
   src?: ImageMetadata;
   themed?: [ImageMetadata, ImageMetadata]; // light, dark
-  height?: number; // against the other panels, 1 by default
-  phoneRatio?: number; // crops the right-hand side on phones
-  cutout?: boolean; // a transparent picture that stands on the ring by itself
+  card?: boolean; // a transparent picture, shown whole on a dark card
 }
 interface Props {
   panels: Panel[];
@@ -24,11 +22,10 @@ const first = panels[0];
 const items = panels.map((p) => {
   const { width, height } = (p.src ?? p.themed![0]);
   const ratio = +(width / height).toFixed(4);
-  const scale = p.height ?? 1;
   return {
     ...p,
-    style: [`--r:${ratio}`, p.phoneRatio && `--r-sm:${p.phoneRatio}`, scale !== 1 && `--hs:${scale}`].filter(Boolean).join(';'),
-    sizes: `calc(clamp(250px, 140px + 19vw, 430px) * ${(ratio * scale).toFixed(3)})`,
+    style: `--r:${ratio}`,
+    sizes: `calc(clamp(250px, 140px + 19vw, 430px) * ${ratio})`,
   };
 });
 const widths = [280, 420, 560, 840, 1120];
@@ -39,7 +36,7 @@ const widths = [280, 420, 560, 840, 1120];
     <ul class="ring-track" role="list">
       {
         items.map((p) => (
-          <li class="ring-panel" data-project={p.project.name} data-view={p.view} data-credit={p.credit} data-cutout={p.cutout ? '' : undefined} style={p.style}>
+          <li class="ring-panel" data-project={p.project.name} data-view={p.view} data-credit={p.credit} data-card={p.card ? '' : undefined} style={p.style}>
             <a class="ring-face" href={`#${p.project.id}`} draggable="false">
               {p.themed ? (
                 <ThemedShot light={p.themed[0]} dark={p.themed[1]} alt={p.alt} widths={widths} sizes={p.sizes} />
@@ -67,7 +64,7 @@ const widths = [280, 420, 560, 840, 1120];
   // The ring waits until the page has loaded and gone quiet, so it never competes with the opening.
   const start = async () => {
     const { mount } = await import('../scripts/ring.js');
-    mount(document.getElementById('ring')!, { roll: -4, start: 2 });
+    mount(document.getElementById('ring')!, { roll: -4, start: 0 });
   };
   // If the script can't load, the plain row stays and the buttons go.
   const failed = () => document.querySelector<HTMLElement>('.ring-bar')!.style.setProperty('display', 'none');
@@ -76,7 +73,7 @@ const widths = [280, 420, 560, 840, 1120];
 </script>
 
 <style is:global>
-/* Per panel: --r is width / height, --r-sm the same on phones, --hs its height against the others. */
+/* Every panel is the same height. --r is its width / height. */
 .ring {
   --ring-h: clamp(250px, 140px + 19vw, 430px); /* panel height; widths follow each panel's --r. Also used in `sizes` above */
   --ring-gap: clamp(12px, 3vw, 52px);
@@ -93,14 +90,14 @@ const widths = [280, 420, 560, 840, 1120];
   overflow-x: auto; overscroll-behavior-x: contain;
   scroll-snap-type: x proximity; scroll-padding-inline: var(--gutter);
 }
-.ring-panel { flex: none; margin: 0; --ph: calc(var(--ring-h) * var(--hs, 1)); inline-size: calc(var(--ph) * var(--r)); scroll-snap-align: start; }
+.ring-panel { flex: none; margin: 0; --ph: var(--ring-h); inline-size: calc(var(--ph) * var(--r)); scroll-snap-align: start; }
 .ring-face, .ring-back { display: block; block-size: var(--ph); overflow: hidden; }
 .ring-face { position: relative; color: inherit; background: var(--ring-face, transparent); -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
 .ring-face::after { content: ''; position: absolute; inset: 0; border: 1px solid var(--ring-edge); }
 .ring-face picture { display: contents; }
-.ring-panel[data-cutout] .ring-face::after { content: none; }
-.ring-panel[data-cutout] .ring-face img { --fit: contain; --pos: 50% 100%; }
 .ring-face img { display: block; inline-size: 100%; block-size: 100%; object-fit: var(--fit, cover); object-position: var(--pos, 0 0); box-sizing: border-box; padding: var(--pad, 0); }
+.ring-panel[data-card] .ring-face { --ring-face: #101114; }
+.ring-panel[data-card] .ring-face img { --fit: contain; --pos: 50% 50%; --pad: 7%; }
 .ring-name { display: block; margin-top: 8px; font-size: 15px; color: var(--soft); }
 .ring-back, .ring-fog { display: none; }
 
@@ -124,8 +121,6 @@ const widths = [280, 420, 560, 840, 1120];
 @media (prefers-reduced-motion: reduce) { .ring .ring-stage { block-size: auto; padding-bottom: 12px; } }
 .ring-live { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-@media (max-width: 640px) { .ring-panel { inline-size: calc(var(--ph) * var(--r-sm, var(--r))); } }
-
 /* 3D */
 .ring[data-mode='ring'] .ring-stage {
   position: relative; display: block; overflow-x: clip; /* side panels never widen the page */
@@ -147,8 +142,8 @@ const widths = [280, 420, 560, 840, 1120];
 .ring[data-mode='ring'] :is(.ring-face, .ring-back) { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .ring[data-mode='ring'] .ring-back { display: block; position: absolute; inset: 0; transform: rotateY(180deg); background: var(--ring-fog) 0 0 / cover no-repeat; }
 .ring[data-mode='ring'] .ring-back::after { content: ''; position: absolute; inset: 0; background: var(--ring-fog); opacity: var(--ring-veil); border: 1px solid var(--ring-edge); }
-.ring[data-mode='ring'] [data-cutout] .ring-back { background-color: transparent; background-size: contain; background-position: 50% 100%; }
-.ring[data-mode='ring'] [data-cutout] :is(.ring-back, .ring-fog) { -webkit-mask: var(--cut) 50% 100% / contain no-repeat; mask: var(--cut) 50% 100% / contain no-repeat; }
+.ring[data-mode='ring'] [data-card] .ring-back { padding: 7%; background: #101114 50% 50% / contain no-repeat content-box; }
+.ring[data-mode='ring'] [data-card] .ring-back { background-clip: border-box; }
 .ring[data-mode='ring'] .ring-fog { display: block; position: absolute; inset: 0; background: var(--ring-fog); opacity: 0; } /* no will-change: it made Chrome draw the screenshots at 1x */
 .ring[data-mode='ring'] .ring-name { display: none; }
 @media print { .ring-bar { display: none; } }
