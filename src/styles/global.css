@@ -117,7 +117,7 @@ h1 { font-size: min(14.2vw, 25vh, 224px); line-height: 0.84; font-weight: 700; f
 .work { padding-top: clamp(12px, 2vw, 28px); }
 .index { display: grid; grid-template-columns: 3fr 9fr; padding: clamp(8px, 1.6vw, 24px) var(--gutter) 0; }
 h2 { font-size: clamp(46px, 5vw, 78px); line-height: 0.92; font-weight: 700; font-stretch: 75%; letter-spacing: -0.01em; }
-.index h2 { padding-top: 14px; }
+.index h2 { padding-top: 11px; }
 .index li + li { border-top: 1px solid var(--rule); }
 .index a { display: grid; grid-template-columns: 5fr 6fr; gap: 4px 24px; align-items: baseline; padding: 14px 0 10px; text-decoration: none; }
 .index b { font-size: clamp(30px, 3vw, 46px); line-height: 1; font-weight: 650; font-stretch: 78%; text-underline-offset: 0.12em; }
@@ -145,9 +145,9 @@ figcaption p { margin-top: 10px; color: var(--soft); }
 .sent dl { margin-top: 12px; font-size: 16px; font-stretch: 92%; }
 .sent dl div { display: grid; grid-template-columns: 6em minmax(0, 1fr); padding: 7px 0 5px; border-top: 1px solid var(--rule); line-height: 1.5; }
 .sent dt { color: var(--soft); }
-.bar { display: inline-block; position: relative; max-width: 100%; overflow: clip; line-height: 1.05; white-space: nowrap; vertical-align: -0.12em; }
+.bar { display: inline-block; position: relative; max-width: 100%; overflow-x: clip; line-height: 1.05; white-space: nowrap; vertical-align: -0.12em; }
 .bar::before { content: attr(data-was); content: attr(data-was) / ''; display: block; height: 1.05em; opacity: 0; } /* sets the bar's length */
-.bar::after { content: ''; position: absolute; inset: 0; background: var(--bar); box-shadow: inset 0 0 0 1px var(--bar-edge); transform-origin: 0 50%; }
+.bar::after { content: ''; position: absolute; inset: -3px 0 3px; background: var(--bar); box-shadow: inset 0 0 0 1px var(--bar-edge); transform-origin: 0 50%; }
 mark { padding: 0.1em 0.14em 0; background: var(--yellow); color: var(--ink); white-space: nowrap; }
 blockquote { display: grid; gap: 0.7em; margin-top: 10px; font-size: clamp(21px, 2.2vw, 33px); line-height: 1.36; font-stretch: 86%; }
 .verdict { max-width: 34em; margin-top: 24px; color: var(--soft); }
@@ -228,17 +228,18 @@ blockquote { display: grid; gap: 0.7em; margin-top: 10px; font-size: clamp(21px,
 .play button { min-width: 10.4em; min-height: 46px; padding: 2px 18px 0; border: 2px solid var(--text); border-radius: 0; background: none; color: var(--text); font: 600 18px/1 var(--font-sans); cursor: pointer; touch-action: manipulation; }
 
 /* CampusCrave: one order, screen by screen, ending on the largest: the food on its way */
-.crave { display: grid; grid-template-columns: 5fr 7fr; grid-template-rows: auto 1fr; column-gap: clamp(32px, 6vw, 104px); padding: clamp(76px, 9.5vw, 152px) var(--gutter) 0; }
+.crave { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: auto 1fr; column-gap: clamp(20px, 4vw, 64px); padding: clamp(76px, 9.5vw, 152px) var(--gutter) 0; }
 .crave h3 { font-size: clamp(50px, 6.6vw, 108px); }
 .crave .pitch { grid-row: 2; margin-top: 18px; }
-.crave-text { grid-column: 2; grid-row: 1 / 3; display: grid; gap: 8px; max-width: 36em; }
-.screens { grid-column: 1 / 3; display: grid; grid-template-columns: 1fr 1fr 1.18fr; align-items: end; gap: clamp(20px, 4vw, 64px); margin-top: clamp(28px, 3.4vw, 52px); }
+.crave-text { grid-column: 2 / 4; grid-row: 1 / 3; align-content: start; display: grid; gap: 8px; padding-top: calc(clamp(50px, 6.6vw, 108px) * 0.11 - 6.8px); /* level with the top of the heading's capitals */ max-width: 36em; }
+.screens { grid-column: 1 / 4; display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(20px, 4vw, 64px); margin-top: clamp(28px, 3.4vw, 52px); }
 .screens img { width: 100%; border: 1px solid var(--rule); }
 .screens figcaption { margin-top: 10px; font-weight: 600; }
 
 /* Experience, education, skills */
-.teach { display: grid; grid-template-columns: 3fr 9fr; padding: clamp(76px, 9.5vw, 152px) var(--gutter) 0; }
+.teach { display: grid; grid-template-columns: 4fr 8fr; column-gap: clamp(28px, 4vw, 72px); padding: clamp(76px, 9.5vw, 152px) var(--gutter) 0; }
 :is(.teach, .edu) h3 { font-size: 20px; line-height: 1.3; }
+.teach h3 { padding-top: calc(clamp(46px, 5vw, 78px) * 0.15 - 6.5px); } /* level with the top of the heading's capitals */
 .lead { margin: 20px 0 0; font-size: clamp(24px, 2.5vw, 38px); line-height: 1.14; font-weight: 600; font-stretch: 78%; text-wrap: pretty; }
 .rest { display: grid; grid-template-columns: 4fr 8fr; column-gap: clamp(28px, 4vw, 72px); padding: clamp(56px, 6.5vw, 104px) var(--gutter) 0; }
 .edu h3 { margin-top: 18px; }
@@ -261,7 +262,9 @@ blockquote { display: grid; gap: 0.7em; margin-top: 10px; font-size: clamp(21px,
   .dog-intro { padding: 0 var(--gutter); margin-bottom: 28px; gap: 12px; }
   .dog-intro .links { flex-direction: row; margin: 0; }
   .cam { top: 17.5%; }
-  .screens { display: flex; gap: 16px; margin: 26px calc(-1 * var(--gutter)) 0; padding: 0 var(--gutter); overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 0 var(--gutter); overscroll-behavior-x: contain; }
+  .crave { grid-template-columns: 5fr 7fr; }
+  .crave-text { grid-column: 2; }
+  .screens { grid-column: 1 / 3; display: flex; gap: 16px; margin: 26px calc(-1 * var(--gutter)) 0; padding: 0 var(--gutter); overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 0 var(--gutter); overscroll-behavior-x: contain; }
   .screens figure { flex: 0 0 min(300px, 78vw); scroll-snap-align: start; }
   .screens:focus-visible { outline-offset: -3px; }
 }

@@ -4,8 +4,8 @@ export function reveal(scope = document) {
   const none = { destroy() {} };
   if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return none;
   const off = new AbortController();
-  // Anything already on or above the screen is left alone, so nothing visible ever blinks shut.
-  const items = [...scope.querySelectorAll('[data-reveal]')].filter((el) => el.getBoundingClientRect().top > innerHeight * 0.9);
+  // Anything already on or above the screen, even a sliver, is left alone, so nothing visible is ever shut.
+  const items = [...scope.querySelectorAll('[data-reveal]')].filter((el) => el.getBoundingClientRect().top > innerHeight - 1);
   const open = (el, now) => {
     if (el.dataset.revealState !== 'closed') return;
     el.dataset.revealState = now ? 'done' : 'open';

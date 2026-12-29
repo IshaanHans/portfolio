@@ -6,3 +6,4 @@ dist/
 # Private working notes, not part of the public site
 PORTFOLIO_BRIEF.md
 CLAUDE.md
+/Resume*.pdf
