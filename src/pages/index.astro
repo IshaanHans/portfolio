@@ -7,6 +7,7 @@ import WorkRing from '../components/WorkRing.astro';
 import portraitDots from '../assets/portrait-dots.svg';
 import portraitBin from '../assets/portrait-dots.bin?url';
 import headshot from '../assets/headshot.png';
+import icon from '../assets/icon.png?url';
 import crmLight from '../assets/crm-light.png';
 import crmDark from '../assets/crm-dark.png';
 import crmFunnelLight from '../assets/crm-funnel-light.png';
@@ -92,8 +93,7 @@ const description =
     <link rel="canonical" href={Astro.site} />
     <meta name="theme-color" content="#f7b500" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#17181c" media="(prefers-color-scheme: dark)" />
-    <link rel="icon" href={`${base}favicon.png`} sizes="32x32" type="image/png" />
-    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <link rel="icon" href={icon} sizes="96x96" type="image/png" />
     <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`} />
     <Font cssVariable="--font-sans" preload />
     <link rel="preload" href={portraitBin} as="fetch" crossorigin />
