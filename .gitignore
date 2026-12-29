@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
+
+# Private working notes, not part of the public site
+PORTFOLIO_BRIEF.md
+CLAUDE.md

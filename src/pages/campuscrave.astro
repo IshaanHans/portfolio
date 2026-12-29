@@ -1,0 +1,28 @@
+---
+// The CampusCrave prototype, running on this site. It is the only page that loads React.
+import '../campuscrave/page.css';
+---
+
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CampusCrave prototype | Ishaan Hans</title>
+    <meta name="description" content="A working prototype of CampusCrave, a student concept for campus food delivery at La Trobe University. No real orders or payments." />
+    <link rel="canonical" href={new URL('/campuscrave/', Astro.site)} />
+    <meta name="theme-color" content="#1a1a1a" />
+    <link rel="icon" href="/favicon.png" sizes="32x32" type="image/png" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <header class="about-this">
+      <a href="/#campuscrave">Back to portfolio</a>
+      <span>Student concept. No real orders.</span>
+    </header>
+    <main id="app"><noscript><p class="no-js">This prototype needs JavaScript. <a href="/#campuscrave">See its screens on the portfolio</a>.</p></noscript></main>
+    <script>
+      import '../campuscrave/main.jsx';
+    </script>
+  </body>
+</html>

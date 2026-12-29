@@ -1,0 +1,61 @@
+---
+// PiDog's reply times, drawn to scale: the full width is 13 seconds and runs off the page, because the old model took longer.
+// The button is added by the script, so without JavaScript (or with reduced motion) the bars are simply static.
+---
+
+<figure class="time" id="reply-times">
+  <figcaption>
+    <h4>Replies in 1–2 seconds, down from more than 13</h4>
+    <p>Moving from a local Ollama model to the Claude API, drawn to scale.</p>
+  </figcaption>
+  <dl>
+    <div class="fast">
+      <dt>Claude API</dt>
+      <dd>1–2 s</dd>
+      <dd class="track" aria-hidden="true"><i></i></dd>
+    </div>
+    <div class="slow">
+      <dt>Local Ollama model</dt>
+      <dd>13+ s</dd>
+      <dd class="track" aria-hidden="true"><i></i></dd>
+    </div>
+  </dl>
+  <p class="play" hidden>
+    <button type="button">Play in real time</button>
+    <span>A timing comparison, not a recording.</span>
+  </p>
+</figure>
+
+<script>
+  const figure = document.getElementById('reply-times')!;
+  const row = figure.querySelector<HTMLElement>('.play')!;
+  const button = row.querySelector('button')!;
+  const bars = [...figure.querySelectorAll<HTMLElement>('.track i')];
+  const seconds = [2, 13];
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let running: Animation[] = [];
+
+  function stop() {
+    running.forEach((a) => a.cancel());
+    running = [];
+    figure.classList.remove('playing');
+    button.textContent = 'Play in real time';
+  }
+  function play() {
+    figure.classList.add('playing');
+    button.textContent = 'Stop';
+    // Linear, because these are clocks.
+    running = bars.map((bar, i) =>
+      bar.animate({ clipPath: ['inset(0 100% 0 0)', 'inset(0)'] }, { duration: seconds[i] * 1000, fill: 'both' }),
+    );
+    running[1].onfinish = stop;
+  }
+  button.addEventListener('click', () => (running.length ? stop() : play()));
+
+  function offer() {
+    stop();
+    row.hidden = reduced.matches;
+  }
+  reduced.addEventListener('change', offer);
+  offer();
+</script>

@@ -1,0 +1,9 @@
+@font-face { font-family: 'Inter'; src: url('./fonts/inter-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'Playfair Display'; src: url('./fonts/playfair-display-latin-wght-normal.woff2') format('woff2'); font-weight: 400 900; font-display: swap; }
+body { margin: 0; background: #faf7f2; }
+.about-this { display: flex; justify-content: space-between; align-items: center; gap: 12px; height: 40px; padding: 0 20px; background: #1a1a1a; color: #d8d2c6; font: 500 13px/1 Inter, system-ui, sans-serif; }
+.about-this a { display: flex; align-items: center; height: 40px; color: #fff; text-underline-offset: 0.25em; }
+.no-js { padding: 48px 20px; font: 17px/1.5 Inter, system-ui, sans-serif; text-align: center; }
+:is(a, button, [role='button']):focus-visible { outline: 3px solid #8a6410; outline-offset: 2px; }
+.about-this a:focus-visible { outline-color: #fff; outline-offset: -4px; }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }

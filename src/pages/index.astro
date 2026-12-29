@@ -1,0 +1,328 @@
+---
+import { Font, Picture } from 'astro:assets';
+import '../styles/global.css';
+import ReplyTimes from '../components/ReplyTimes.astro';
+import ThemedShot from '../components/ThemedShot.astro';
+import WorkRing from '../components/WorkRing.astro';
+import portraitDots from '../assets/portrait-dots.svg';
+import portraitBin from '../assets/portrait-dots.bin?url';
+import headshot from '../assets/headshot.png';
+import crmLight from '../assets/crm-light.png';
+import crmDark from '../assets/crm-dark.png';
+import crmFunnelLight from '../assets/crm-funnel-light.png';
+import crmFunnelDark from '../assets/crm-funnel-dark.png';
+import crmPhoneLight from '../assets/crm-phone-light.png';
+import crmPhoneDark from '../assets/crm-phone-dark.png';
+import pidogKit from '../assets/pidog-kit.webp';
+import craveHome from '../assets/campuscrave-home.png';
+import craveCart from '../assets/campuscrave-cart.png';
+import craveTracking from '../assets/campuscrave-tracking.png';
+
+const links = {
+  github: 'https://github.com/IshaanHans',
+  linkedin: 'https://linkedin.com/in/ishaan-hans',
+  resume: '/ishaan-hans-resume.pdf',
+  email: 'ishaanhns@gmail.com',
+};
+
+const projects = [
+  { id: 'broker-crm', name: 'Broker CRM', pitch: 'A full-stack AI app that helps insurance brokers track leads, quotes and follow-ups.', gist: 'Full-stack AI app, with a public demo' },
+  { id: 'pidog', name: 'PiDog', pitch: 'A Raspberry Pi robot dog that listens, sees and talks back.', gist: 'Robot dog. Project lead, team of five' },
+  { id: 'campuscrave', name: 'CampusCrave', pitch: 'A campus food delivery app concept for La\u00a0Trobe’s 38,000+ students.', gist: 'Food delivery prototype. Project lead, team of four' },
+];
+const [crm, dog, crave] = projects;
+
+const dogAlt = 'The PiDog robot dog: a metal body with a Raspberry Pi on its back, two round sensors for eyes, a camera for a nose and a strip of coloured lights on its chest.';
+const crmAlt = 'Broker CRM dashboard with total leads, signed leads, premium, a pipeline funnel and a chart of leads created and signed each month.';
+
+const screens = [
+  { src: craveHome, view: 'Home', alt: 'CampusCrave home screen: a search box, a free delivery deal and restaurant categories.' },
+  { src: craveCart, view: 'Cart', alt: 'Cart screen: two kebabs, a choice of campus delivery spots and the order total.' },
+  { src: craveTracking, view: 'Order tracking', alt: 'Order tracking screen: the rider is picking up the order, 8 minutes away from Borchardt Library.' },
+];
+
+// The screens on the ring, in order. Each project's screens sit together.
+const ring = [
+  { project: crm, view: 'Dashboard', themed: [crmLight, crmDark], alt: crmAlt, phoneRatio: 1.15 },
+  { project: crm, view: 'Phone', themed: [crmPhoneLight, crmPhoneDark], alt: 'Broker CRM on a phone.' },
+  { project: crm, view: 'Pipeline funnel', themed: [crmFunnelLight, crmFunnelDark], alt: 'Pipeline funnel: 120 cold leads, 93 sent an outbound message, 63 sent a quote and 31 signed.' },
+  { project: dog, view: 'The kit', credit: 'Photo: SunFounder', src: pidogKit, alt: dogAlt, height: 1.12, cutout: true },
+  ...screens.map((s) => ({ project: crave, ...s })),
+];
+
+// What the CRM's server sends to Claude for one of its fictional sample leads.
+// The first five are removed before sending (see server/ai/facts.ts in the broker-crm repo). They belong to the fictional
+// client in the app's demo GIF, and show only while proof.js slides the bars over them.
+// The marked figures are the ones the answer repeats.
+const lead: [string, string | { was: string }][] = [
+  ['Business', { was: 'Boronia Retail Pty Ltd' }],
+  ['Contact', { was: 'Sofia Hughes' }],
+  ['Email', { was: 'sofia.hughes@boronia-retail.example.com' }],
+  ['Phone', { was: '(02) 5550 5078' }],
+  ['Address', { was: '251 King Parade, Penrith NSW' }],
+  ['Industry', 'Retail, NSW'],
+  ['Size', '<mark>2 staff</mark>, <mark>$529k</mark> revenue'],
+  ['Stage', 'Quote Sent, today'],
+  ['Quote', '<mark>$4,800</mark>, Public &amp; Products Liability'],
+  ['Follow-up', '<mark>14-day</mark> limit, not overdue'],
+];
+
+const skills = [
+  ['Languages', 'Python, TypeScript, JavaScript, SQL, Java, C#, C++,\u00a0C'],
+  ['AI and machine learning', 'Claude API, PyTorch, YOLOv8, OpenCV, scikit\u2011learn, dlib, Vosk, Piper TTS'],
+  ['Full-stack', 'React, Next.js, Node.js, tRPC, Drizzle ORM, PostgreSQL, Tailwind CSS'],
+  ['Cloud and testing', 'AWS, Azure, Docker, GitHub Actions, Microsoft Entra, Vitest, pytest'],
+];
+
+const title = 'Ishaan Hans | AI engineering and full-stack development';
+const description =
+  'Ishaan Hans builds AI features and the full-stack apps around them. Master of Artificial Intelligence student and teaching assistant at La Trobe University.';
+---
+
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={Astro.site} />
+    <meta name="theme-color" content="#f7b500" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#17181c" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/favicon.png" sizes="32x32" type="image/png" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <Font cssVariable="--font-sans" preload />
+    <link rel="preload" href={portraitBin} as="fetch" crossorigin />
+    <!-- Holds the still portrait back so the dots can form it. global.css shows it anyway if they take too long. -->
+    <script is:inline>matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.add('dots-coming');</script>
+    <script>
+      import { mount } from '../scripts/particle-portrait.js';
+      const box = document.querySelector<HTMLElement>('#portrait')!;
+      const canvas = box.querySelector('canvas')!;
+      mount(canvas, { src: canvas.dataset.src!, img: box.querySelector('img')! }).ready.then((how) => {
+        box.dataset.portrait = how;
+        document.documentElement.classList.remove('dots-coming');
+      });
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#projects">Skip to projects</a>
+
+    <main>
+      <header class="open">
+        <div class="room" aria-hidden="true"><i class="jamb"></i></div>
+        <div class="wall">
+          <h1>Ishaan Hans</h1>
+          <p class="say">I build AI features and the <span class="nb">full-stack</span> apps around them.</p>
+          <p class="about">
+            I’m a Master of Artificial Intelligence student at La Trobe University, and a teaching assistant for its
+            final-year Capstone Project subject.
+          </p>
+          <ul class="go" role="list">
+            <li><a class="solid" href={links.resume}>Resume (PDF)</a></li>
+            <li><a href={links.github}>GitHub</a></li>
+            <li><a href={links.linkedin}>LinkedIn</a></li>
+            <li><a href={`mailto:${links.email}`}>Email</a></li>
+          </ul>
+        </div>
+        <div id="portrait" class="portrait">
+          <img
+            src={portraitDots.src}
+            width="768"
+            height="1180"
+            fetchpriority="high"
+            alt="Portrait of Ishaan Hans, drawn in dots: dark hair, black-rimmed glasses, a charcoal blazer and a white T-shirt."
+          />
+          <canvas data-src={portraitBin} aria-hidden="true"></canvas>
+        </div>
+      </header>
+
+      <!-- The bright edge of the doorway above carries on as a thin line, which opens into the page when you reach it. -->
+      <div class="door">
+        <div class="page" data-reveal="x">
+          <section id="projects" class="work" aria-labelledby="projects-title">
+            <WorkRing panels={ring} />
+            <div class="index">
+              <h2 id="projects-title">Projects</h2>
+              <ul role="list">
+                {projects.map((p) => <li><a href={`#${p.id}`}><b>{p.name}</b> <span>{p.gist}</span></a></li>)}
+              </ul>
+            </div>
+          </section>
+
+          <article id="broker-crm" class="crm" aria-labelledby="crm-title">
+            <h3 id="crm-title">{crm.name}</h3>
+            <p class="pitch">{crm.pitch}</p>
+            <div class="screen">
+              <ThemedShot light={crmLight} dark={crmDark} phoneLight={crmPhoneLight} phoneDark={crmPhoneDark} sizes="70vw" alt="Broker CRM’s team overview: total leads, signed leads, premium, open quotes, days to sign and follow-ups due." />
+            </div>
+            <div class="side">
+              <ul class="links" role="list">
+                <li><a class="main" href="https://ishaanhans.github.io/broker-crm/">Try the demo<span class="sr"> of Broker CRM</span></a></li>
+                <li><a href="https://crm.ishaanhans.dev">Live app<span class="sr"> of Broker CRM</span></a></li>
+                <li><a href="https://github.com/IshaanHans/broker-crm">Code<span class="sr"> for Broker CRM</span></a></li>
+              </ul>
+              <p class="small">The demo needs no sign-up. The live app adds the AI features: sign in with an email code, and allow a minute or two if it’s been idle.</p>
+              <p><b>160</b> automated tests. <b>15</b> type-safe tRPC endpoints, 14 of them secured by three server-enforced roles. <b>98</b> for Lighthouse performance on the public demo (desktop).</p>
+              <p class="small">Built with React, TypeScript, Node.js, tRPC, Drizzle ORM, PostgreSQL, Claude API, Azure, Microsoft Entra, GitHub Actions and Vitest.</p>
+            </div>
+
+            <figure class="proof">
+              <figcaption>
+                <h4>Every AI answer is checked before anyone sees it</h4>
+                <p>This is a real answer from the app, about a fictional sample lead.</p>
+              </figcaption>
+              <div class="sent">
+                <h5>What Claude receives</h5>
+                <dl>
+                  {
+                    lead.map(([label, value]) => (
+                      <div>
+                        <dt>{label}</dt>
+                        {typeof value === 'object' ? (
+                          <dd><span class="bar" data-was={value.was}><span class="sr">Removed before sending</span></span></dd>
+                        ) : (
+                          <dd set:html={value} />
+                        )}
+                      </div>
+                    ))
+                  }
+                </dl>
+              </div>
+              <div class="shown">
+                <h5>What the broker sees</h5>
+                <blockquote>
+                  <p>
+                    The client is a small Pty Ltd retailer in NSW with{' '}<mark>2 employees</mark> and annual revenue of{' '}<mark>$529k</mark>.
+                    The lead has reached the Quote Sent stage, with a Public &amp; Products Liability quote of{' '}<mark>$4,800</mark> issued
+                    today and not yet overdue for follow-up.
+                  </p>
+                  <p>
+                    Suggested next step: Follow up with the client to confirm they received the{' '}<mark>$4,800</mark> Public &amp; Products
+                    Liability quote and to answer any questions before the{' '}<mark>14-day</mark> follow-up limit.
+                  </p>
+                </blockquote>
+                <p class="verdict">
+                  All five figures match the lead’s data, so the answer is shown. If one didn’t, the app would keep its
+                  rule-based summary and say why.
+                </p>
+              </div>
+            </figure>
+          </article>
+
+          <article id="pidog" class="dog" aria-labelledby="dog-title">
+            <div class="dog-intro">
+              <h3 id="dog-title">{dog.name}</h3>
+              <p class="pitch">{dog.pitch}</p>
+              <p>It answers to J.A.R.V.I.S. I was project lead and AI/NLP engineer in a capstone team of five.</p>
+              <ul class="links" role="list">
+                <li><a class="main" href="https://youtu.be/3ZojZ-Q6Riw">Watch the demo<span class="sr"> of PiDog</span></a></li>
+                <li><a href="https://github.com/IshaanHans/JARVIS-pidog">Code<span class="sr"> for PiDog</span></a></li>
+              </ul>
+              <p class="small">Built with Python 3.13, Raspberry Pi 5, Claude API, YOLOv8, OpenCV, scikit-learn, dlib, Vosk, Piper TTS and pytest.</p>
+            </div>
+            <figure class="plate">
+              <div class="kit">
+                <Picture src={pidogKit} alt={dogAlt} formats={['avif', 'webp']} fallbackFormat="webp" widths={[380, 560, 760, 999]} sizes="(min-width: 1000px) 42vw, 64vw" quality={72} loading="lazy" />
+                <svg class="leaders wide" viewBox="0 0 999 1197" aria-hidden="true">
+                  <g style="--i:0"><path pathLength="1" d="M720 62H1060" /><circle cx="720" cy="62" r="8" /></g><g style="--i:1"><path pathLength="1" d="M838 200L892 254H1060" /><circle cx="838" cy="200" r="8" /></g><g style="--i:2"><path pathLength="1" d="M885 610H1060" /><circle cx="885" cy="610" r="8" /></g><g style="--i:3"><path pathLength="1" d="M330 560V44H290" /><circle cx="330" cy="560" r="8" /></g>
+                </svg>
+                <svg class="leaders narrow" viewBox="0 0 999 1197" aria-hidden="true">
+                  <g style="--i:0"><path pathLength="1" d="M720 62L820 -70H1040" /><circle cx="720" cy="62" r="14" /></g><g style="--i:1"><path pathLength="1" d="M838 200L920 330H1040" /><circle cx="838" cy="200" r="14" /></g><g style="--i:2"><path pathLength="1" d="M885 610L950 800H1040" /><circle cx="885" cy="610" r="14" /></g><g style="--i:3"><path pathLength="1" d="M330 560V40" /><circle cx="330" cy="560" r="14" /></g>
+                </svg>
+                <ul role="list">
+                  <li class="eyes"><b>Ultrasonic eyes</b> Backs away if you get too close.</li>
+                  <li class="cam"><b>Camera nose</b> Recognises faces and answers questions about what it sees.</li>
+                  <li class="lit"><b>Mood lights</b> Change colour with the tone of each reply.</li>
+                  <li class="pi"><b>Raspberry Pi 5</b> Runs voice, vision and movement side by side.</li>
+                </ul>
+              </div>
+              <figcaption>The kit we built on. Photo: SunFounder.</figcaption>
+            </figure>
+            <ul class="dog-facts" role="list">
+              <li>7 hand signs recognised through the camera, using Claude’s vision</li>
+              <li><span class="nb">99%+ accuracy on two arm gestures, in a separate pipeline</span> running at 14.7 FPS on the Pi’s own CPU</li>
+              <li>127 pytest tests in GitHub Actions</li>
+            </ul>
+            <ReplyTimes />
+          </article>
+
+          <article id="campuscrave" class="crave" aria-labelledby="crave-title">
+            <h3 id="crave-title">{crave.name}</h3>
+            <p class="pitch">{crave.pitch}</p>
+            <div class="crave-text">
+              <p>
+                It’s an interactive React prototype with order tracking, a cart and loyalty rewards. With its business plan and
+                pitch deck, it earned a distinction.
+              </p>
+              <p>I was project lead and developer in a team of four.</p>
+              <ul class="links" role="list">
+                <li><a class="main" href="/campuscrave/">Try the prototype<span class="sr"> of CampusCrave</span></a></li>
+                <li><a href="https://github.com/IshaanHans/campuscrave">Code<span class="sr"> for CampusCrave</span></a></li>
+              </ul>
+              <p class="small">Built with React and JavaScript.</p>
+            </div>
+            <div class="screens" role="region" aria-label="CampusCrave screens, in order" tabindex="0">
+              {
+                screens.map((s) => (
+                  <figure>
+                    <Picture src={s.src} alt={s.alt} formats={['avif', 'webp']} fallbackFormat="webp" widths={[320, 640, 960]} sizes="(min-width: 1000px) 31vw, 300px" quality={70} loading="lazy" />
+                    <figcaption>{s.view}</figcaption>
+                  </figure>
+                ))
+              }
+            </div>
+          </article>
+
+          <section class="teach" aria-labelledby="experience-title">
+            <h2 id="experience-title">Experience</h2>
+            <div>
+              <h3>Casual Academic Staff (teaching assistant)</h3>
+              <p class="soft">La Trobe University, final-year Capstone Project subject<br />July 2026 to present</p>
+              <p class="lead">I run two Friday labs for five Scrum teams of five, and give each student feedback when they lead a sprint as Scrum Master.</p>
+            </div>
+          </section>
+
+          <div class="rest">
+            <section class="edu" aria-labelledby="education-title">
+              <h2 id="education-title">Education</h2>
+              <h3>Master of Artificial Intelligence</h3>
+              <p class="soft">La Trobe University<br />July 2026 to November 2027</p>
+              <h3>Bachelor of IT (Artificial Intelligence)</h3>
+              <p class="soft">La Trobe University<br />Completed July 2026</p>
+            </section>
+            <section class="skills" aria-labelledby="skills-title">
+              <h2 id="skills-title">Skills</h2>
+              <dl>
+                {skills.map(([name, items]) => <div><dt>{name}</dt><dd>{items}</dd></div>)}
+              </dl>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="end">
+      <Picture src={headshot} alt="Ishaan Hans" formats={['avif', 'webp']} fallbackFormat="webp" widths={[240, 480, 768]} sizes="(min-width: 700px) 24vw, 52vw" quality={78} loading="lazy" />
+      <div>
+        <p class="name">Ishaan Hans</p>
+        <ul role="list">
+          <li><a href={links.resume}>Resume (PDF)</a></li>
+          <li><a href={links.linkedin}>LinkedIn</a></li>
+          <li><a href={links.github}>GitHub</a></li>
+          <li class="mail"><a href={`mailto:${links.email}`}>{links.email}</a></li>
+        </ul>
+      </div>
+    </footer>
+
+    <script>
+      import { reveal } from '../scripts/reveal.js';
+      import { mount as pidog } from '../scripts/pidog.js';
+      import { mount as proof } from '../scripts/proof.js';
+      reveal();
+      proof(document.querySelector('.proof')!);
+      pidog(document.querySelector('.kit')!);
+    </script>
+  </body>
+</html>

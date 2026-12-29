@@ -1,0 +1,48 @@
+---
+// A product screenshot that follows the visitor's light or dark setting,
+// and can swap to a phone capture on small screens so the text stays readable.
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  light: ImageMetadata;
+  dark: ImageMetadata;
+  phoneLight?: ImageMetadata;
+  phoneDark?: ImageMetadata;
+  alt: string;
+  sizes: string;
+  phoneSizes?: string;
+  widths?: number[];
+}
+const { light, dark, phoneLight, phoneDark, alt, sizes, phoneSizes = '82vw', widths = [760, 1180, 1600, 2360] } = Astro.props;
+
+const DARK = '(prefers-color-scheme: dark)';
+const PHONE = '(max-width: 699px)';
+const phoneWidths = [390, 780, 1170];
+
+const variants = [
+  phoneDark && { src: phoneDark, media: `${PHONE} and ${DARK}`, widths: phoneWidths, sizes: phoneSizes },
+  phoneLight && { src: phoneLight, media: PHONE, widths: phoneWidths, sizes: phoneSizes },
+  { src: dark, media: DARK, widths, sizes },
+  { src: light, media: undefined, widths, sizes },
+].filter((v) => v !== undefined);
+
+const sources = (
+  await Promise.all(
+    variants.map(async (v) =>
+      Promise.all(
+        (['avif', 'webp'] as const).map(async (format) => {
+          const img = await getImage({ src: v.src, widths: v.widths, sizes: v.sizes, format, quality: format === 'avif' ? 62 : 82 });
+          return { srcset: img.srcSet.attribute, type: `image/${format}`, media: v.media, sizes: v.sizes, width: v.src.width, height: v.src.height };
+        }),
+      ),
+    ),
+  )
+).flat();
+const fallback = await getImage({ src: light, width: widths[1], format: 'webp', quality: 82 });
+---
+
+<picture>
+  {sources.map((s) => <source {...s} />)}
+  <img src={fallback.src} width={light.width} height={light.height} alt={alt} loading="lazy" decoding="async" />
+</picture>
