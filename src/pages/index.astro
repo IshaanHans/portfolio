@@ -1,5 +1,6 @@
 ---
 import { Font, Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 import '../styles/global.css';
 import ReplyTimes from '../components/ReplyTimes.astro';
 import ThemedShot from '../components/ThemedShot.astro';
@@ -8,12 +9,12 @@ import portraitDots from '../assets/portrait-dots.svg';
 import portraitBin from '../assets/portrait-dots.bin?url';
 import headshot from '../assets/headshot.png';
 import icon from '../assets/icon.png?url';
-import crmLight from '../assets/crm-light.png';
-import crmDark from '../assets/crm-dark.png';
 import crmLiveLight from '../assets/crm-live-dashboard-light.png';
 import crmLiveDark from '../assets/crm-live-dashboard-dark.png';
 import crmAiLight from '../assets/crm-live-ai-light.png';
 import crmAiDark from '../assets/crm-live-ai-dark.png';
+import crmAiPhoneLight from '../assets/crm-live-ai-phone-light.png';
+import crmAiPhoneDark from '../assets/crm-live-ai-phone-dark.png';
 import crmPhoneLight from '../assets/crm-phone-light.png';
 import crmPhoneDark from '../assets/crm-phone-dark.png';
 import pidogKit from '../assets/pidog-kit.webp';
@@ -31,6 +32,8 @@ const links = {
   email: 'ishaanhns@gmail.com',
 };
 
+type Pair = [ImageMetadata, ImageMetadata]; // light, dark
+
 const projects = [
   { id: 'broker-crm', name: 'Broker CRM', pitch: 'A full-stack AI app that helps insurance brokers track leads, quotes and follow-ups.', gist: 'Full-stack AI app. Solo project' },
   { id: 'pidog', name: 'PiDog', pitch: 'A Raspberry Pi robot dog that listens, sees and talks back.', gist: 'Robot dog. Project lead, team of five' },
@@ -46,13 +49,12 @@ const screens = [
   { src: craveTracking, view: 'Order tracking', alt: 'Order tracking screen: the rider is picking up the order, 8 minutes away from Borchardt Library.' },
 ];
 
-// The screens on the ring, in order. Each project's screens sit together.
+// The cards on the ring, in order. It opens on the dashboard, with the AI summary to its left and PiDog to its right.
 const ring = [
-  { project: crm, view: 'Dashboard', themed: [crmLiveLight, crmLiveDark], alt: 'Broker CRM dashboard with total leads, signed leads and premium, a box for asking Claude about the pipeline, a pipeline funnel and a chart of leads by month.' },
-  { project: crm, view: 'AI client summary', themed: [crmAiLight, crmAiDark], alt: 'A fictional lead in Broker CRM, with a client summary and suggested next step written by Claude, and a warning that the quote is overdue for follow-up.' },
-  { project: crm, view: 'Phone', themed: [crmPhoneLight, crmPhoneDark], alt: 'Broker CRM on a phone.' },
-  { project: dog, view: 'The kit', credit: 'Photo: SunFounder', src: pidogKit, alt: dogAlt, card: true },
-  ...screens.map((s) => ({ project: crave, ...s })),
+  { project: crm, view: 'AI client summary', themed: [crmAiLight, crmAiDark] as Pair, phone: [crmAiPhoneLight, crmAiPhoneDark] as Pair, alt: 'A fictional lead in Broker CRM, with a client summary and suggested next step written by Claude.' },
+  { project: crm, view: 'Dashboard', themed: [crmLiveLight, crmLiveDark] as Pair, phone: [crmPhoneLight, crmPhoneDark] as Pair, alt: 'Broker CRM’s team overview, with total leads, signed leads, premium, open quotes, days to sign and follow-ups due.' },
+  { project: dog, view: 'The kit', credit: 'Photo: SunFounder', src: pidogKit, alt: dogAlt },
+  { project: crave, view: 'The prototype', set: screens },
 ];
 
 // What the CRM's server sends to Claude for one of its fictional sample leads.
@@ -153,8 +155,15 @@ const description =
       <!-- The bright edge of the doorway above carries on as a thin line, which opens into the page when you reach it. -->
       <div class="door">
         <div class="page" data-reveal="x">
+          <nav class="nav" aria-label="Page">
+            <a class="me" href="#top">Ishaan Hans</a>
+            <a href="#projects">Projects</a>
+            <a href={links.resume}>Resume<span class="sr"> (PDF)</span></a>
+            <a href={`mailto:${links.email}`}>Email</a>
+          </nav>
+
           <section id="projects" class="work" aria-labelledby="projects-title">
-            <WorkRing panels={ring} />
+            <WorkRing panels={ring} start={1} />
             <div class="index">
               <h2 id="projects-title">Projects</h2>
               <ul role="list">
@@ -164,20 +173,29 @@ const description =
           </section>
 
           <article id="broker-crm" class="crm" aria-labelledby="crm-title">
-            <h3 id="crm-title">{crm.name}</h3>
-            <p class="pitch">{crm.pitch}</p>
-            <div class="screen">
-              <ThemedShot light={crmLight} dark={crmDark} phoneLight={crmPhoneLight} phoneDark={crmPhoneDark} sizes="70vw" alt="Broker CRM’s team overview: total leads, signed leads, premium, open quotes, days to sign, follow-ups due and a box for asking Claude about the pipeline." />
+            <div class="crm-head">
+              <h3 id="crm-title">{crm.name}</h3>
+              <p class="pitch">{crm.pitch}</p>
             </div>
+            <figure class="screen">
+              <ThemedShot light={crmAiLight} dark={crmAiDark} phoneLight={crmAiPhoneLight} phoneDark={crmAiPhoneDark} phoneSizes="100vw" widths={[390, 640, 900, 1152]} sizes="(min-width: 1400px) 620px, (min-width: 700px) 44vw, 100vw" alt="A lead in Broker CRM. Claude’s summary says the client is a four-employee IT and technology company with annual revenue of $717k, and that a $5,460 quote has waited 31 days. It suggests following up with the client." />
+              <figcaption class="small">A client summary written by Claude, in the live app. The lead is fictional.</figcaption>
+            </figure>
             <div class="side">
+              <p>Claude writes client summaries, drafts follow-up emails and answers plain-English questions about the pipeline. I built the whole app on my own.</p>
               <ul class="links" role="list">
                 <li><a class="main" href="https://ishaanhans.github.io/broker-crm/">Try the demo<span class="sr"> of Broker CRM</span></a></li>
                 <li><a href="https://crm.ishaanhans.dev">Live app<span class="sr"> of Broker CRM</span></a></li>
                 <li><a href="https://github.com/IshaanHans/broker-crm">Code<span class="sr"> for Broker CRM</span></a></li>
               </ul>
               <p class="small">The demo needs no sign-up. The live app adds the AI features: sign in with an email code, and allow a minute or two if it’s been idle.</p>
-              <p>I built it on my own.</p>
-              <p><b>162</b> automated tests. <b>15</b> type-safe tRPC endpoints, 14 of them secured by three server-enforced roles. <b>98</b> for Lighthouse performance on the public demo (desktop).</p>
+              <div class="facts">
+                <ul role="list">
+                  <li><b>171</b> <span>automated tests <small>covering the API, sign-in and AI features</small></span></li>
+                  <li><b>15</b> <span>type-safe tRPC endpoints <small>14 secured by three <span class="nb">server-enforced</span> roles</small></span></li>
+                  <li><b>98</b> <span>Lighthouse performance <small>for the public demo, on desktop</small></span></li>
+                </ul>
+              </div>
               <p class="small">Built with React, TypeScript, Node.js, tRPC, Drizzle ORM, PostgreSQL, Claude API, Azure, Microsoft Entra, GitHub Actions and Vitest.</p>
             </div>
 
@@ -213,7 +231,7 @@ const description =
                   </p>
                   <p>
                     Suggested next step: Follow up with the client to confirm they received the{' '}<mark>$4,800</mark> Public &amp; Products
-                    Liability quote and to answer any questions before the{' '}<mark>14-day</mark> follow-up limit.
+                    Liability quote and to answer any questions before the{' '}<mark>14-day</mark> <span class="nb">follow-up limit.</span>
                   </p>
                 </blockquote>
                 <p class="verdict">
@@ -229,12 +247,11 @@ const description =
               <h3 id="dog-title">{dog.name}</h3>
               <p class="pitch">{dog.pitch}</p>
               <p>It answers to J.A.R.V.I.S. I was project lead and AI/NLP engineer in a capstone team of five.</p>
-              <p>I built its voice chatbot, arm-gesture pipeline, Red Light, Green Light game and all 185 tests. I also assembled the robot and helped my teammates with their parts.</p>
+              <p>I built its voice chatbot, arm-gesture pipeline, Red Light, Green Light game and all of its tests. I also assembled the robot and helped my teammates with their parts.</p>
               <ul class="links" role="list">
                 <li><a class="main" href="https://youtu.be/3ZojZ-Q6Riw">Watch the demo<span class="sr"> of PiDog</span></a></li>
                 <li><a href="https://github.com/IshaanHans/JARVIS-pidog">Code<span class="sr"> for PiDog</span></a></li>
               </ul>
-              <p class="small">Built with Python 3.13, Raspberry Pi 5, Claude API, YOLOv8, OpenCV, scikit-learn, dlib, Vosk, Piper TTS and pytest.</p>
             </div>
             <figure class="plate">
               <div class="kit">
@@ -254,11 +271,14 @@ const description =
               </div>
               <figcaption>The kit we built on. Photo: SunFounder.</figcaption>
             </figure>
-            <ul class="dog-facts" role="list">
-              <li>7 hand signs recognised through the camera, using Claude’s vision</li>
-              <li>A separate pipeline for two arm gestures, running at 14.7 FPS on the Pi’s own CPU</li>
-              <li>185 pytest tests in GitHub Actions</li>
-            </ul>
+            <div class="facts">
+              <ul role="list">
+                <li><b>7</b> <span>hand signs <small>recognised by Claude’s vision</small></span></li>
+                <li><b>14.7</b> <span>FPS on the Pi’s own CPU <small>separate two-gesture pipeline</small></span></li>
+                <li><b>185</b> <span>pytest tests <small>run by GitHub Actions</small></span></li>
+              </ul>
+            </div>
+            <p class="small built">Built with Python 3.13, Raspberry Pi 5, Claude API, YOLOv8, OpenCV, scikit-learn, dlib, Vosk, Piper TTS and pytest.</p>
             <ReplyTimes />
           </article>
 
@@ -322,10 +342,10 @@ const description =
       <div>
         <p class="name">Ishaan Hans</p>
         <ul role="list">
+          <li><a href={`mailto:${links.email}`}>{links.email}</a></li>
           <li><a href={links.resume}>Resume (PDF)</a></li>
           <li><a href={links.linkedin}>LinkedIn</a></li>
           <li><a href={links.github}>GitHub</a></li>
-          <li class="mail"><a href={`mailto:${links.email}`}>{links.email}</a></li>
         </ul>
       </div>
     </footer>

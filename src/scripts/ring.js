@@ -1,13 +1,11 @@
-// ring.js: tilted cylinder carousel. No dependencies. Markup and styles: src/components/WorkRing.astro.
+// ring.js: a carousel of equal cards on a ring, seen straight on. No dependencies. Markup and styles: src/components/WorkRing.astro.
 // mount(root, options) -> { goTo(index), next(), prev(), destroy(), index, mode }
 const RAD = Math.PI / 180;
 const DEFAULTS = {
-  pitch: -14,         // degrees: looking down into the ring
-  roll: 0,            // degrees: sideways lean
-  perspective: 2.6,   // viewing distance, in ring radii
-  fog: 0.72,          // how far side panels fade
-  start: 0,           // index of the first front panel
-  intro: 38,          // degrees of the one settling turn when first seen; 0 turns it off
+  perspective: 2.38,  // viewing distance, in ring radii. With this the side cards end at the page's margins
+  fog: 0.4,           // how far side cards fade
+  start: 0,           // index of the first front card
+  intro: 24,          // degrees of the one settling turn when first seen; 0 turns it off
   onChange: null,     // ({ index, project, view }) once a new panel is chosen
 };
 
@@ -22,7 +20,7 @@ export function mount(root, options = {}) {
   const live = root.querySelector('.ring-live');
   const n = panels.length;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  let index = Math.min(Math.max(o.start, 0), n - 1);
+  let index = reduce.matches ? 0 : o.start; // a plain row starts at its beginning
   let current = null;
 
   function caption(i) {
@@ -45,77 +43,63 @@ export function mount(root, options = {}) {
   function ring() {
     const off = new AbortController();
     const on = (el, type, fn, opt) => el.addEventListener(type, fn, { signal: off.signal, ...opt });
-    const added = panels.map((p, i) => {
-      const back = Object.assign(document.createElement('span'), { className: 'ring-back' });
-      const fog = Object.assign(document.createElement('span'), { className: 'ring-fog' });
-      p.append(back); faces[i].append(fog);
-      // The far side shows the same picture, faded and the right way round, so no text is mirrored.
-      const img = faces[i].querySelector('img');
-      const paint = () => { if (!img.currentSrc) return; const u = `url("${img.currentSrc}")`; back.style.backgroundImage = u; };
-      paint(); on(img, 'load', paint); // also fires when <picture> swaps for dark mode
-      return { back, fog, shown: -1 };
+    const fogs = faces.map((f) => {
+      const el = Object.assign(document.createElement('span'), { className: 'ring-fog' });
+      f.append(el);
+      return { el, shown: -1 };
     });
-    // Fetch the lazy pictures once the page itself has loaded, so the ring never arrives empty.
-    const warm = () => track.querySelectorAll('img').forEach((i) => { i.loading = 'eager'; });
+    // Fetch the lazy pictures once the page itself has loaded, so the ring never arrives empty. Hidden ones are left alone.
+    const warm = () => track.querySelectorAll('img').forEach((i) => { if (i.offsetWidth) i.loading = 'eager'; });
     document.readyState === 'complete' ? warm() : on(window, 'load', warm);
-    const at = new Array(n).fill(0); // each panel's angle on the ring, degrees
-    let R = 1, P = 1, lift = 0;
+    // The ring has two places for every card, on opposite sides. A card stands at whichever one faces the front,
+    // and moves to the other while it is edge-on and out of sight. So a few cards make a wide ring with gentle turns.
+    const step = 180 / n;
+    const at = panels.map((_, i) => i * step); // each card's first place, degrees
+    const side = new Array(n).fill(null);
+    let W = 1, R = 1, P = 1; // card width, ring radius, viewing distance
+    const px = (deg) => Math.abs(deg) * R * RAD; // how far a turn moves the front card, so a swipe feels the same on any size of ring
     let angle = 0, velocity = 0, target = 0;     // degrees, degrees per second
     let spring = { w: 11, z: 1 };                // angular frequency, damping ratio
     let frame = 0, last = 0, visible = false, introPending = o.intro > 0;
     root.dataset.mode = 'ring';
 
-    // Panels keep their own widths. Find the radius at which they and the gaps close the circle.
     function measure() {
-      const w = panels.map((p) => p.offsetWidth), hs = panels.map((p) => p.offsetHeight), h = Math.max(...hs);
-      const gap = parseFloat(getComputedStyle(root.querySelector('.ring-track')).columnGap) || 16;
-      const sweep = (r) => w.reduce((s, x) => s + 2 * Math.atan(x / 2 / r) + gap / r, 0);
-      let lo = 20, hi = 20000;
-      for (let k = 0; k < 50; k++) { const m = (lo + hi) / 2; sweep(m) > 2 * Math.PI ? (lo = m) : (hi = m); }
-      R = hi;
-      let a = 0;
-      w.forEach((x, i) => {
-        const half = Math.atan(x / 2 / R) / RAD + gap / R / 2 / RAD;
-        if (i) a += half;
-        at[i] = a;
-        a += half;
-        panels[i].style.transform = `translate(-50%, -50%) translateY(${(h - hs[i]) / 2}px) rotateY(${at[i]}deg) translateZ(${R}px)`;
-      });
+      const h = panels[0].offsetHeight, gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+      W = panels[0].offsetWidth;
+      R = (W + gap) / 2 / Math.tan(step / 2 * RAD);
       P = R * o.perspective;
-      const sin = Math.sin(-o.pitch * RAD), cos = Math.cos(o.pitch * RAD);
-      const scale = (z) => P / (P - z);
-      const front = scale(R * cos - R), back = scale(-R * cos - R);
-      const bottom = (R * sin + (h / 2) * cos) * front, top = (-R * sin - (h / 2) * cos) * back;
-      const frontTop = (R * sin - (h / 2) * cos) * front;
-      lift = -(bottom + Math.min(top, frontTop)) / 2; // centre the whole ring in the stage
       stage.style.perspective = `${P}px`;
-      stage.style.perspectiveOrigin = `50% calc(50% + ${lift}px)`;
+      // Whole pixels, so the front card stays sharp
+      const snap = (size, room) => Math.round((room - size) / 2) - room / 2;
+      track.style.translate = `${snap(W, stage.offsetWidth) + W / 2}px ${snap(h, stage.offsetHeight) + h / 2}px`;
+      side.fill(null);
     }
 
     function draw() {
-      track.style.transform = `translate3d(0, ${lift}px, ${-R}px) rotateZ(${o.roll}deg) rotateX(${o.pitch}deg) rotateY(${-angle}deg)`;
+      track.style.transform = `translateZ(${-R}px) rotateY(${-angle}deg)`;
       for (let i = 0; i < n; i++) {
+        const k = Math.round((angle - at[i]) / 180);
+        if (k !== side[i]) { side[i] = k; panels[i].style.transform = `translate(-50%, -50%) rotateY(${at[i] + 180 * k}deg) translateZ(${R}px)`; }
         const c = Math.cos((at[i] - angle) * RAD);
-        const f = c < -0.2 ? added[i].shown : Math.round(Math.min(1, (1 - c) * 1.15) * o.fog * 50) / 50;
-        if (f !== added[i].shown) { added[i].shown = f; added[i].fog.style.opacity = f; }
+        const f = Math.round(Math.min(1, (1 - Math.abs(c)) * 1.15) * o.fog * 50) / 50;
+        if (f !== fogs[i].shown) { fogs[i].shown = f; fogs[i].el.style.opacity = f; }
       }
     }
-    // Which angle on the ring sits under a finger `x` px from the centre. Used so the exact spot
-    // that was grabbed stays under the finger; past 60 degrees from the front it carries on evenly.
-    const screenX = (deg) => (R * Math.sin(deg * RAD) * P) / (P + R * (1 - Math.cos(deg * RAD) * Math.cos(o.pitch * RAD)));
-    function grip(x) {
-      const a = Math.abs(x), edge = screenX(60);
-      if (a >= edge) return Math.sign(x) * (60 + (a - edge) / (R * RAD));
-      let lo = 0, hi = 60;
-      for (let k = 0; k < 16; k++) { const m = (lo + hi) / 2; screenX(m) < a ? (lo = m) : (hi = m); }
-      return Math.sign(x) * lo;
+    // Where a spot on the front card shows on screen, in px from the centre: `u` px along the card, the card turned by `deg`.
+    const across = (deg, u) => {
+      const s = Math.sin(deg * RAD), c = Math.cos(deg * RAD);
+      return (R * s + u * c) * P / (P + R - R * c + u * s);
+    };
+    // The turn that puts that spot under a finger at `x`, so what was grabbed stays put. Past 45 degrees it carries on evenly.
+    function grip(x, u) {
+      const dir = x < across(0, u) ? -1 : 1, edge = across(dir * 45, u);
+      if ((x - edge) * dir >= 0) return dir * 45 + (x - edge) / (R * RAD);
+      let lo = -45, hi = 45;
+      for (let k = 0; k < 18; k++) { const m = (lo + hi) / 2; across(m, u) < x ? (lo = m) : (hi = m); }
+      return lo;
     }
-    const near = (deg, to) => to + 360 * Math.round((deg - to) / 360); // the copy of `to` closest to deg
-    function nearest(deg) {
-      let best = 0, gap = Infinity;
-      for (let i = 0; i < n; i++) { const g = Math.abs(near(deg, at[i]) - deg); if (g < gap) { gap = g; best = i; } }
-      return best;
-    }
+    const near = (deg, to) => to + 180 * Math.round((deg - to) / 180); // the place of a card closest to deg
+    const nearest = (deg) => ((Math.round(deg / step) % n) + n) % n;
 
     function tick(now) {
       const dt = Math.min((now - last) / 1000, 0.05); last = now;
@@ -131,11 +115,11 @@ export function mount(root, options = {}) {
         angle = target + (x + b * dt) * e;
         velocity = (b - w * (x + b * dt)) * e;
       }
-      if (Math.abs(angle - target) < 0.03 && Math.abs(velocity) < 0.6) return rest();
+      if (px(angle - target) < 0.2 && px(velocity) < 4) return rest();
       draw();
       frame = requestAnimationFrame(tick);
     }
-    function rest() { cancelAnimationFrame(frame); frame = 0; velocity = 0; angle = target = at[index]; draw(); }
+    function rest() { cancelAnimationFrame(frame); frame = 0; velocity = 0; angle = target = near(angle, at[index]); draw(); }
     function run() {
       if (!visible) return rest();
       if (!frame) { last = performance.now(); frame = requestAnimationFrame(tick); }
@@ -171,10 +155,13 @@ export function mount(root, options = {}) {
         if (e.pointerType !== 'mouse' && dy > dx) return release(true); // a page scroll: leave it to the browser
         g.locked = true;
         const r = stage.getBoundingClientRect();
-        g.mid = r.left + r.width / 2; g.at = grip(e.clientX - g.mid); // start from here, so there is no jump
+        g.mid = r.left + r.width / 2;
+        const x = e.clientX - g.mid, i = nearest(angle), t = (near(angle, at[i]) - angle) * RAD, s = Math.sin(t), c = Math.cos(t);
+        g.u = Math.max(-W / 2, Math.min(W / 2, (R * s * P - x * (P + R - R * c)) / (x * s - c * P))); // how far along the front card the finger is
+        g.at = grip(x, g.u); // start from here, so there is no jump
         stage.setPointerCapture(e.pointerId); stage.dataset.dragging = '';
       }
-      angle = g.from + g.at - grip(e.clientX - g.mid);
+      angle = g.from + g.at - grip(e.clientX - g.mid, g.u);
       g.moves.push({ t: e.timeStamp, a: angle });
       if (g.moves.length > 8) g.moves.shift();
       if (!g.draw) g.draw = requestAnimationFrame(() => { if (g) g.draw = 0; draw(); caption(nearest(angle)); });
@@ -212,7 +199,7 @@ export function mount(root, options = {}) {
       clearTimeout(s.timer); s.done = true; s.low = size;
       if (g || !stage.isConnected || off.signal.aborted) return;
       let i = nearest(angle);
-      if (i === s.from && Math.abs(s.turned) > 5) i = (i + Math.sign(s.turned) + n) % n; // even a short swipe moves on one
+      if (i === s.from && px(s.turned) > 24) i = (i + Math.sign(s.turned) + n) % n; // even a short swipe moves on one
       select(i, 11, 1);
     }
 
@@ -234,7 +221,7 @@ export function mount(root, options = {}) {
       const coast = angle + Math.max(-150, Math.min(150, velocity * 0.24)); // where it would drift to
       let i = nearest(coast);
       // A clear flick always turns at least one panel, even a short one.
-      if (i === index && Math.abs(velocity) > 60 && Math.abs(coast - near(angle, at[index])) > 4 && Math.sign(velocity) === Math.sign(angle - near(angle, at[index]))) i = (i + Math.sign(velocity) + n) % n;
+      if (i === index && px(velocity) > 240 && px(coast - near(angle, at[index])) > 16 && Math.sign(velocity) === Math.sign(angle - near(angle, at[index]))) i = (i + Math.sign(velocity) + n) % n;
       Math.abs(velocity) > 40 ? select(i, 7.5, 0.86, near(coast, at[i])) : select(i, 13, 1);
     }
 
@@ -258,10 +245,11 @@ export function mount(root, options = {}) {
       if (introPending && e.intersectionRatio >= 0.5) { introPending = false; target = at[index]; spring = { w: 4.2, z: 1 }; run(); }
     }, { threshold: [0, 0.5] });
     const ro = new ResizeObserver(() => { hold0(); });
-    let width = 0;
+    let width = '';
     function hold0() { // re-measure on real size changes only
-      if (stage.offsetWidth === width) return;
-      const first = !width; width = stage.offsetWidth;
+      const size = `${stage.offsetWidth} ${panels[0].offsetWidth}`;
+      if (size === width) return;
+      const first = !width; width = size;
       measure();
       if (first && introPending) { target = at[index]; angle = target - o.intro; draw(); } else rest();
     }
@@ -276,8 +264,8 @@ export function mount(root, options = {}) {
       stop() {
         off.abort(); io.disconnect(); ro.disconnect(); cancelAnimationFrame(frame); if (g) cancelAnimationFrame(g.draw);
         delete root.dataset.mode; root.removeAttribute('tabindex'); delete stage.dataset.dragging;
-        track.style.transform = stage.style.perspective = stage.style.perspectiveOrigin = '';
-        panels.forEach((p, i) => { p.style.transform = ''; p.removeAttribute('aria-hidden'); p.removeAttribute('data-front'); faces[i].removeAttribute('tabindex'); added[i].back.remove(); added[i].fog.remove(); });
+        track.style.transform = track.style.translate = stage.style.perspective = '';
+        panels.forEach((p, i) => { p.style.transform = ''; p.removeAttribute('aria-hidden'); p.removeAttribute('data-front'); faces[i].removeAttribute('tabindex'); fogs[i].el.remove(); });
       },
     };
   }
