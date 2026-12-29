@@ -1,7 +1,7 @@
 // pidog.js: the robot wakes up once when it is scrolled to, and two of its labels become buttons.
-// It is one photo. While something moves, clipped copies of it stand in (the body, with the raised arm and the head on top), then go.
+// It is one photo. While something moves, clipped copies of it stand in: the body, with the raised arm and the head on top.
 // The moves copy the team's demo video: the head snaps to an angle in about a third of a second, holds, then settles.
-// The raised paw does a handshake, one of the actions in the project's README.
+// The raised paw does a handshake, one of the actions in the project's README. A click or tap on the robot gets another.
 import { replayButton } from './replay.js';
 
 const SVG = 'http://www.w3.org/2000/svg', W = 999, H = 1197; // the photo's own size; every point below is measured on it
@@ -26,9 +26,14 @@ export function mount(kit) {
   let rig = null, busy = 0;
 
   /* The moving copies */
-  function build() {
-    if (rig || !img.complete || !img.naturalWidth) return rig;
-    const layer = (clip) => Object.assign(document.createElement('img'), { src: img.currentSrc, alt: '', className: 'kit-layer', style: `clip-path:${clip}` });
+  // They are made once, as soon as the photo loads, and wait behind it almost invisible. So they are always ready to show,
+  // and starting or ending a move is only a swap (.kit.moving in global.css), never a blank frame.
+  // The painted parts are trimmed to the photo's own outline, or slivers of them flash up around the elbow.
+  const trim = (e) => { e.style.mask = `url("${img.currentSrc}") 0 0 / 100% 100% no-repeat`; };
+  function prepare() {
+    if (rig) { rig.photos.forEach((e) => { e.src = img.currentSrc; }); trim(rig.under); return; } // another size was picked for a new window size
+    img.decoding = 'sync';
+    const layer = (clip) => Object.assign(document.createElement('img'), { decoding: 'sync', src: img.currentSrc, alt: '', className: 'kit-layer', style: `clip-path:${clip}` });
     const body = layer(`polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${[HEAD, ARM].map((p) => [...p, p[0]].map(pc).join(', ')).join(', 0 0, ')}, 0 0)`);
     const head = layer(`polygon(${HEAD.map(pc).join(', ')})`);
     head.style.transformOrigin = pc(PIVOT);
@@ -43,13 +48,19 @@ export function mount(kit) {
     [[0, '#9a9ea5'], [0.45, '#c3c7cc'], [1, '#dcdfe2']].forEach(([offset, c]) => svg('stop', { offset, 'stop-color': c }, metal));
     svg('path', { d: 'M842 828 876 818 910 895 846 920Q836 878 842 828Z', fill: 'url(#leg-metal)' }, under);
     svg('path', { d: 'M598 846 692 838 690 872Q664 912 612 912 590 896 598 846Z', fill: '#aeb2b7' }, under);
-    rig = { body, head, arm, under };
-    img.after(under, body, arm, head);
-    img.style.opacity = 0;
-    return rig;
+    const all = Object.assign(document.createElement('div'), { className: 'kit-rig' });
+    trim(under);
+    all.append(under, body, arm, head);
+    img.after(all);
+    rig = { body, head, arm, under, photos: [body, arm, head] };
   }
-  function clear() { if (!rig) return; img.style.opacity = ''; Object.values(rig).forEach((e) => e.remove()); rig = null; }
-  const rest = () => { if (!busy) clear(); };
+  function build() { if (rig) kit.classList.add('moving'); return rig; }
+  function clear() {
+    if (!rig) return;
+    kit.classList.remove('moving');
+    [rig.body, rig.head, rig.arm, rig.under].forEach((e) => { e.getAnimations().forEach((a) => a.cancel()); e.style.transform = ''; });
+  }
+  const rest = () => { if (!busy && !shaking) clear(); };
   const turn = (deg) => ({ transform: `rotate(${deg}deg)` });
   async function move(frames, duration, el = rig?.head) { if (!el) return; busy++; await el.animate(frames, { duration, easing: 'linear', fill: 'both' }).finished.catch(() => {}); busy--; }
 
@@ -127,12 +138,36 @@ export function mount(kit) {
   const pings = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'kit-lights kit-pings', 'aria-hidden': 'true' });
   labels.before(pings);
 
+  /* A handshake for every click or tap on the robot. It uses `rotate`, so it adds to any other move the arm is making,
+     and it starts from where the arm is, so quick taps never make it jump. */
+  let shaking = null, asked = false;
+  function shake() {
+    if (still.matches) return;
+    if (kit.dataset.play === 'on') { asked = true; return; } // still waking up, with its paw out already: this one comes next
+    finish();
+    if (!build()) return;
+    const now = getComputedStyle(rig.arm).rotate, at = (deg, offset) => ({ rotate: `${deg}deg`, offset, easing: SERVO });
+    shaking?.cancel();
+    const mine = shaking = rig.arm.animate([{ rotate: now === 'none' ? '0deg' : now, easing: SERVO }, at(-10, 0.22), at(2, 0.42), at(-10, 0.6), at(2, 0.78), at(0, 1)], { duration: 1150, fill: 'both' });
+    mine.finished.then(() => { if (mine === shaking) { shaking = null; rest(); } }, () => {});
+  }
+  if (!still.matches) {
+    const paw = Object.assign(document.createElement('button'), { type: 'button', className: 'kit-shake' });
+    paw.setAttribute('aria-label', 'Shake hands with PiDog');
+    paw.addEventListener('click', shake);
+    labels.before(paw);
+    kit.parentNode.querySelector('figcaption').prepend(Object.assign(document.createElement('span'), { className: 'kit-tip', textContent: 'Tap the robot to shake hands.' }));
+  }
+
+  const loaded = () => img.complete && img.naturalWidth;
+  img.addEventListener('load', prepare);
+  if (loaded()) prepare();
+
   /* Waking up: only if it hasn't been seen yet */
   let done = true, turnNo = 0;
   function finish() { // straight to the end, for anyone who presses a button first
     if (done) return;
     done = true; io.disconnect(); delete kit.dataset.play; cover(false);
-    [rig?.head, rig?.arm].forEach((e) => e?.getAnimations().forEach((a) => a.cancel()));
     clear();
   }
   const lower = () => { if (!done && build()) { rig.head.style.transform = 'rotate(9deg)'; rig.arm.style.transform = 'rotate(15deg)'; } };
@@ -149,19 +184,21 @@ export function mount(kit) {
       move([{ ...turn(15), easing: SERVO }, { ...turn(-10), offset: 0.3, easing: SERVO }, { ...turn(-3), offset: 0.45, easing: SERVO }, { ...turn(-10), offset: 0.6, easing: SERVO }, { ...turn(-3), offset: 0.75, easing: SERVO }, turn(0)], 1500, rig?.arm),
       new Promise((r) => setTimeout(r, 1700)),
     ]);
-    if (mine === turnNo) finish(); // not if a replay has started since
+    if (mine !== turnNo) return; // a replay has started since
+    finish();
+    if (asked) { asked = false; shake(); }
   }, { threshold: 0.45 });
   function arm() {
-    done = false; turnNo++;
+    done = false; asked = false; turnNo++;
     kit.dataset.play = 'armed';
     paint(null);
-    img.complete && img.naturalWidth ? lower() : img.addEventListener('load', lower, { once: true });
+    loaded() ? lower() : img.addEventListener('load', lower, { once: true });
     io.observe(kit);
   }
   if (!still.matches && kit.getBoundingClientRect().top > innerHeight * 0.9) arm();
   if (!still.matches) kit.parentNode.querySelector('figcaption').append(' ', replayButton('PiDog waking up', () => {
     if (backing) return;
-    finish(); clear();
+    finish(); shaking?.cancel(); shaking = null; clear();
     mood = -1; said.textContent = usual;
     arm();
   }));

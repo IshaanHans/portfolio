@@ -11,7 +11,7 @@ A static site built with [Astro](https://astro.build) and plain CSS. The main pa
 - **Dot portrait** ([`particle-portrait.js`](src/scripts/particle-portrait.js)): a halftone portrait drawn with WebGL. The dots gather once when the page opens, then move aside under a pointer or finger. They land exactly on the dots of a still SVG, which is what you see if WebGL isn't available.
 - **Project ring** ([`ring.js`](src/scripts/ring.js)): a 3D carousel made with CSS transforms. It works with a mouse, trackpad, touch, the keyboard or its buttons, and vertical swipes still scroll the page.
 - **AI answer check** ([`proof.js`](src/scripts/proof.js)): shows what my Broker CRM removes before sending a lead to Claude, then matches each figure in the answer to the lead's data. The lead is fictional.
-- **PiDog** ([`pidog.js`](src/scripts/pidog.js)): one product photo, split into moving parts with `clip-path`, so the robot can look up and shake hands.
+- **PiDog** ([`pidog.js`](src/scripts/pidog.js)): one product photo, split into moving parts with `clip-path`, so the robot can look up and shake hands. It shakes again whenever someone clicks or taps it.
 - **CampusCrave** ([`src/campuscrave`](src/campuscrave)): a working React prototype at [ishaanhans.dev/campuscrave](https://ishaanhans.dev/campuscrave/). It's the only page that loads React.
 
 ## Accessibility and speed
