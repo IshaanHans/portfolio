@@ -116,11 +116,11 @@ h1 { font-size: min(14.2vw, 25vh, 224px); line-height: 0.84; font-weight: 700; f
 /* Projects: the ring's own styles are in WorkRing.astro */
 .work { padding-top: clamp(12px, 2vw, 28px); }
 .index { display: grid; grid-template-columns: 3fr 9fr; padding: clamp(8px, 1.6vw, 24px) var(--gutter) 0; }
-h2 { font-size: 24px; line-height: 1.2; font-stretch: 90%; }
-.index h2 { padding-top: 18px; }
+h2 { font-size: clamp(46px, 5vw, 78px); line-height: 0.92; font-weight: 700; font-stretch: 75%; letter-spacing: -0.01em; }
+.index h2 { padding-top: 14px; }
 .index li + li { border-top: 1px solid var(--rule); }
 .index a { display: grid; grid-template-columns: 5fr 6fr; gap: 4px 24px; align-items: baseline; padding: 14px 0 10px; text-decoration: none; }
-.index b { font-size: clamp(34px, 4.2vw, 64px); line-height: 1; font-weight: 650; font-stretch: 78%; text-underline-offset: 0.12em; }
+.index b { font-size: clamp(30px, 3vw, 46px); line-height: 1; font-weight: 650; font-stretch: 78%; text-underline-offset: 0.12em; }
 .index span { color: var(--soft); line-height: 1.4; }
 
 /* Shared by the projects */
@@ -145,7 +145,7 @@ figcaption p { margin-top: 10px; color: var(--soft); }
 .sent dl { margin-top: 12px; font-size: 16px; font-stretch: 92%; }
 .sent dl div { display: grid; grid-template-columns: 6em minmax(0, 1fr); padding: 7px 0 5px; border-top: 1px solid var(--rule); line-height: 1.5; }
 .sent dt { color: var(--soft); }
-.bar { display: inline-block; position: relative; max-width: 100%; line-height: 1.05; white-space: nowrap; vertical-align: -0.12em; }
+.bar { display: inline-block; position: relative; max-width: 100%; overflow: clip; line-height: 1.05; white-space: nowrap; vertical-align: -0.12em; }
 .bar::before { content: attr(data-was); content: attr(data-was) / ''; display: block; height: 1.05em; opacity: 0; } /* sets the bar's length */
 .bar::after { content: ''; position: absolute; inset: 0; background: var(--bar); box-shadow: inset 0 0 0 1px var(--bar-edge); transform-origin: 0 50%; }
 mark { padding: 0.1em 0.14em 0; background: var(--yellow); color: var(--ink); white-space: nowrap; }
@@ -239,10 +239,10 @@ blockquote { display: grid; gap: 0.7em; margin-top: 10px; font-size: clamp(21px,
 /* Experience, education, skills */
 .teach { display: grid; grid-template-columns: 3fr 9fr; padding: clamp(76px, 9.5vw, 152px) var(--gutter) 0; }
 :is(.teach, .edu) h3 { font-size: 20px; line-height: 1.3; }
-.lead { margin: 20px 0 0; font-size: clamp(27px, 3.9vw, 60px); line-height: 1.06; font-weight: 600; font-stretch: 78%; text-wrap: pretty; }
+.lead { margin: 20px 0 0; font-size: clamp(24px, 2.5vw, 38px); line-height: 1.14; font-weight: 600; font-stretch: 78%; text-wrap: pretty; }
 .rest { display: grid; grid-template-columns: 4fr 8fr; column-gap: clamp(28px, 4vw, 72px); padding: clamp(56px, 6.5vw, 104px) var(--gutter) 0; }
 .edu h3 { margin-top: 18px; }
-.skills dl { margin-top: 14px; }
+.skills dl { margin-top: 20px; }
 .skills dl div { display: grid; grid-template-columns: 11em 1fr; gap: 0 20px; padding: 12px 0 9px; border-top: 1px solid var(--rule); }
 .skills dt { font-weight: 600; }
 
@@ -256,6 +256,7 @@ blockquote { display: grid; gap: 0.7em; margin-top: 10px; font-size: clamp(21px,
 /* Tablet: the plate takes the full width, and the three screens scroll sideways */
 @media (max-width: 999px) {
   h1 { font-size: min(12vw, 25vh); }
+  .index, .teach { grid-template-columns: 4fr 8fr; column-gap: clamp(28px, 4vw, 72px); }
   .dog { display: block; }
   .dog-intro { padding: 0 var(--gutter); margin-bottom: 28px; gap: 12px; }
   .dog-intro .links { flex-direction: row; margin: 0; }
@@ -281,16 +282,15 @@ blockquote { display: grid; gap: 0.7em; margin-top: 10px; font-size: clamp(21px,
   .room { top: auto; height: calc(89vw * 1155 / 768); }
 
   .index, .teach, .rest, .proof, .crave { display: block; }
-  .index h2 { padding: 0 0 4px; }
+  .index h2 { padding: 0 0 8px; }
   .index a { display: block; padding: 11px 0 9px; }
-  .index b { font-size: 34px; }
+  .index b { font-size: 30px; }
   .index span { display: block; margin-top: 2px; font-size: 16px; }
 
   .crm { display: flex; flex-direction: column; }
   .crm .pitch { margin: 12px var(--gutter) 20px 0; }
-  .screen { order: 1; margin-left: 18%; }
-  .screen img { aspect-ratio: 640 / 682; object-fit: cover; object-position: top; }
-  .side { order: 2; align-self: auto; gap: 12px; padding: 12px var(--gutter) 0 0; }
+  .screen { order: 1; margin-right: var(--gutter); }
+  .side { order: 2; align-self: auto; gap: 12px; padding: 20px var(--gutter) 0 0; }
   .side .links { flex-direction: row; }
   .proof { order: 3; }
   .sent { margin-bottom: 26px; }
@@ -313,9 +313,9 @@ blockquote { display: grid; gap: 0.7em; margin-top: 10px; font-size: clamp(21px,
   .track { height: 48px; }
 
   .crave-text { margin-top: 12px; }
-  .teach h2 { margin-bottom: 10px; }
-  .lead { margin: 16px 0 20px; }
-  .skills { margin-top: 44px; }
+  .teach h2 { margin-bottom: 18px; }
+  .lead { margin: 14px 0 0; }
+  .skills { margin-top: 60px; }
   .skills dl div { display: block; padding: 9px 0 7px; }
 
   .end { display: flex; justify-content: space-between; padding: 0 0 0 var(--gutter); }
