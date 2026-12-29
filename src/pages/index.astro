@@ -18,10 +18,13 @@ import craveHome from '../assets/campuscrave-home.png';
 import craveCart from '../assets/campuscrave-cart.png';
 import craveTracking from '../assets/campuscrave-tracking.png';
 
+// '/' on the site's own domain, '/portfolio/' on the plain GitHub Pages address.
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+
 const links = {
   github: 'https://github.com/IshaanHans',
   linkedin: 'https://linkedin.com/in/ishaan-hans',
-  resume: '/ishaan-hans-resume.pdf',
+  resume: `${base}ishaan-hans-resume.pdf`,
   email: 'ishaanhns@gmail.com',
 };
 
@@ -89,9 +92,9 @@ const description =
     <link rel="canonical" href={Astro.site} />
     <meta name="theme-color" content="#f7b500" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#17181c" media="(prefers-color-scheme: dark)" />
-    <link rel="icon" href="/favicon.png" sizes="32x32" type="image/png" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" href={`${base}favicon.png`} sizes="32x32" type="image/png" />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`} />
     <Font cssVariable="--font-sans" preload />
     <link rel="preload" href={portraitBin} as="fetch" crossorigin />
     <!-- Holds the still portrait back so the dots can form it. global.css shows it anyway if they take too long. -->
@@ -258,7 +261,7 @@ const description =
               </p>
               <p>I was project lead and developer in a team of four.</p>
               <ul class="links" role="list">
-                <li><a class="main" href="/campuscrave/">Try the prototype<span class="sr"> of CampusCrave</span></a></li>
+                <li><a class="main" href={`${base}campuscrave/`}>Try the prototype<span class="sr"> of CampusCrave</span></a></li>
                 <li><a href="https://github.com/IshaanHans/campuscrave">Code<span class="sr"> for CampusCrave</span></a></li>
               </ul>
               <p class="small">Built with React and JavaScript.</p>
