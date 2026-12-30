@@ -172,7 +172,7 @@ const description =
             </div>
           </section>
 
-          <article id="broker-crm" class="crm" aria-labelledby="crm-title">
+          <article id="broker-crm" class="crm" aria-labelledby="crm-title" data-reveal="x">
             <div class="crm-head">
               <h3 id="crm-title">{crm.name}</h3>
               <p class="pitch">{crm.pitch}</p>
@@ -242,7 +242,7 @@ const description =
             </figure>
           </article>
 
-          <article id="pidog" class="dog" aria-labelledby="dog-title">
+          <article id="pidog" class="dog" aria-labelledby="dog-title" data-reveal="x">
             <div class="dog-intro">
               <h3 id="dog-title">{dog.name}</h3>
               <p class="pitch">{dog.pitch}</p>
@@ -274,7 +274,7 @@ const description =
             <div class="facts">
               <ul role="list">
                 <li><b>7</b> <span>hand signs <small>recognised by Claude’s vision</small></span></li>
-                <li><b>14.7</b> <span>FPS on the Pi’s own CPU <small>separate two-gesture pipeline</small></span></li>
+                <li><b>14.7</b> <span>FPS on the Pi’s own CPU <small>separate <span class="nb">two-gesture</span> pipeline</small></span></li>
                 <li><b>185</b> <span>pytest tests <small>run by GitHub Actions</small></span></li>
               </ul>
             </div>
@@ -282,7 +282,7 @@ const description =
             <ReplyTimes />
           </article>
 
-          <article id="campuscrave" class="crave" aria-labelledby="crave-title">
+          <article id="campuscrave" class="crave" aria-labelledby="crave-title" data-reveal="x">
             <h3 id="crave-title">{crave.name}</h3>
             <p class="pitch">{crave.pitch}</p>
             <div class="crave-text">
@@ -354,9 +354,11 @@ const description =
       import { reveal } from '../scripts/reveal.js';
       import { mount as pidog } from '../scripts/pidog.js';
       import { mount as proof } from '../scripts/proof.js';
+      import { mount as current } from '../scripts/current.js';
       reveal();
       proof(document.querySelector('.proof')!);
       pidog(document.querySelector('.kit')!);
+      current(document.querySelector('.nav')!, [...document.querySelectorAll('article')]);
     </script>
   </body>
 </html>

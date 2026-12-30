@@ -7,7 +7,8 @@
 @font-face { font-family: 'Anek Fallback'; src: local("Arial"), local("ArialMT"), local("Roboto"), local("Roboto-Regular"); font-weight: 400 500; font-stretch: 96% 100%; size-adjust: 94.6%; ascent-override: 95.1%; descent-override: 21.1%; line-gap-override: 0%; }
 
 /* Colour has jobs. Yellow (already in the CRM's logo, CampusCrave and PiDog's wiring) is Ishaan in person,
-   and any figure that has been matched. The middle of the page stays cool so the project screens keep their own colours. */
+   and any figure that has been matched. Each project stands on a colour of its own, taken from the project (see "The three
+   grounds"). The rest of the page stays a cool grey. */
 :root {
   color-scheme: light dark;
   --yellow: #f7b500;
@@ -24,13 +25,11 @@
   --text: var(--ink);
   --soft: #4b505a;
   --rule: #b4bac3;
-  --recess: #17181c;
-  --recess-side: #2e3139;
-  --recess-text: #f1f3f5;
-  --recess-soft: #b3b8c1;
 
   --gutter: max(clamp(20px, 4.4vw, 72px), calc((100vw - 1560px) / 2));
   --sec: clamp(64px, 7.1vw, 114px); /* the space above each section */
+  --name: clamp(54px, 9vw, 144px); /* the three project names */
+  --sub: max(27px, var(--name) * 0.44); /* headings inside a project */
   --nav-h: 52px;
   --door: 42%; /* where the doorway's edge, and so the opening line, sits */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -46,8 +45,6 @@
     --text: #eceef1;
     --soft: #aeb4be;
     --rule: #474c56;
-    --recess: #0f1013;
-    --recess-side: #30343c;
   }
 }
 
@@ -72,6 +69,7 @@ a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: 0.22e
 .links, .go { display: flex; flex-wrap: wrap; gap: 0 22px; font-weight: 600; }
 :is(.links, .go, .end) a { display: inline-flex; align-items: center; min-height: 44px; }
 .solid { padding: 2px 18px 0; background: var(--solid); color: var(--solid-text); text-decoration: none; }
+.links .main:focus-visible { outline-color: var(--text); } /* its own text colour is the background's */
 .links .main { margin-bottom: 4px; padding: 2px 18px 0; background: var(--text); color: var(--page); text-decoration: none; } /* one main action per project */
 :is(.links, .go, .end, .index) a, .play button { transition: transform 160ms var(--ease-out); -webkit-tap-highlight-color: transparent; }
 :is(.links, .go, .end) a:active, .play button:active { transform: scale(0.97); }
@@ -107,6 +105,7 @@ h1 { font-size: min(14.2vw, 25vh, 224px); line-height: 0.84; font-weight: 700; f
 .door { background: linear-gradient(90deg, var(--wall) var(--door), var(--yellow) 0); }
 .page { --reveal-at: var(--door); background: var(--page); padding-bottom: clamp(52px, 5.3vw, 84px); }
 @media screen and (prefers-reduced-motion: no-preference) {
+  article[data-reveal-state='closed'] > * { opacity: 0; } /* so words behind the line don't break it up */
   [data-reveal-state='open'] { clip-path: inset(0); transition: clip-path 680ms var(--ease-out); }
   [data-reveal-state='closed'] { clip-path: inset(calc(50% - 1px) 0); }
   [data-reveal='x'][data-reveal-state='closed'] { clip-path: inset(0 calc(100% - var(--reveal-at, 50%) - 1px) 0 calc(var(--reveal-at, 50%) - 1px)); }
@@ -116,8 +115,13 @@ h1 { font-size: min(14.2vw, 25vh, 224px); line-height: 0.84; font-weight: 700; f
 .nav { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: clamp(14px, 2.4vw, 32px); height: var(--nav-h); padding: 0 var(--gutter); background: var(--page); border-bottom: 1px solid var(--rule); font-weight: 600; line-height: 1; }
 .nav a { display: inline-flex; align-items: center; min-height: 44px; margin: 0 -6px; padding: 2px 6px 0; text-decoration: none; white-space: nowrap; }
 .nav a:focus-visible { outline-offset: 0; } /* so the ring fits inside the bar */
-.nav .me { margin-right: auto; font-size: 25px; font-weight: 700; font-stretch: 75%; }
-@media (max-width: 359px) { .nav { gap: 11px; font-size: 15px; } .nav .me { font-size: 22px; } }
+.nav :is(.me, .now) { font-size: 25px; font-weight: 700; font-stretch: 75%; }
+.nav .me, .nav .now { margin-right: auto; }
+.nav .me:has(+ .now) { margin-right: -6px; }
+.nav .now { color: var(--soft); font-weight: 500; } /* the project you're in, added by src/scripts/current.js */
+@media (max-width: 359px) { .nav { gap: 11px; font-size: 15px; } .nav :is(.me, .now) { font-size: 22px; } }
+/* No room for both on a phone, so the project's name takes the place of mine */
+@media (max-width: 599px) { .nav .me:has(+ .now) { display: none; } .nav .now { color: inherit; font-weight: 700; } }
 @media print { .nav { display: none; } }
 
 /* No word left alone on a last line, and none split at its hyphen where it's large */
@@ -125,7 +129,7 @@ h1 { font-size: min(14.2vw, 25vh, 224px); line-height: 0.84; font-weight: 700; f
 .nb { white-space: nowrap; }
 
 /* Projects: the ring's own styles are in WorkRing.astro */
-.work { padding-top: clamp(12px, 2vw, 28px); }
+.work { padding: clamp(12px, 2vw, 28px) 0 calc(var(--sec) * 0.8); }
 .index { display: grid; grid-template-columns: 3fr 9fr; padding: clamp(8px, 1.6vw, 24px) var(--gutter) 0; }
 h2 { font-size: clamp(46px, 5vw, 78px); line-height: 0.92; font-weight: 700; font-stretch: 75%; letter-spacing: -0.01em; }
 .index h2 { padding-top: 11px; }
@@ -134,11 +138,26 @@ h2 { font-size: clamp(46px, 5vw, 78px); line-height: 0.92; font-weight: 700; fon
 .index b { font-size: clamp(30px, 3vw, 46px); line-height: 1; font-weight: 650; font-stretch: 78%; text-underline-offset: 0.12em; }
 .index span { color: var(--soft); line-height: 1.4; }
 
+/* The three grounds: the CRM's sidebar, the black PiDog's kit was shot for, and CampusCrave's cream. Everything inside
+   a project takes its colours from these. Not in print, where the paper stays white. */
+@media screen {
+  .crm { --page: #0f3d3e; --text: #f0f6f5; --soft: #b5cecb; --rule: #37605f; }
+  .proof { --page: #0a2d2f; --rule: #294d4e; --bar: #7b9896; }
+  .dog { --page: #17181c; --text: #f1f3f5; --soft: #b3b8c1; --rule: #3a3e47; }
+  .crave { --page: #f7ecd6; --text: #1c1812; --soft: #5e523e; --rule: #d6c6a6; }
+}
+@media screen and (prefers-color-scheme: dark) {
+  .crm { --page: #0f3f41; }
+  .proof { --page: #092c2e; }
+  .dog { --page: #0b0c0e; }
+  .crave { --page: #3a2d1b; --text: #f8efdf; --soft: #d3c3a5; --rule: #64533a; }
+}
+
 /* Shared by the projects */
-article { scroll-margin-top: calc(24px - var(--sec)); }
-article h3 { font-size: clamp(54px, 9vw, 144px); line-height: 0.86; font-weight: 700; font-stretch: 75%; letter-spacing: -0.015em; }
+article { padding: var(--sec) 0; background: var(--page); color: var(--text); scroll-margin-top: calc(24px - var(--sec)); }
+article h3 { font-size: var(--name); line-height: 0.86; font-weight: 700; font-stretch: 75%; letter-spacing: -0.015em; }
 .pitch { font-size: clamp(22px, 2.15vw, 32px); line-height: 1.22; font-weight: 500; font-stretch: 88%; }
-h4 { font-size: clamp(33px, 4.6vw, 72px); line-height: 0.98; font-stretch: 78%; }
+h4 { font-size: var(--sub); line-height: 1; font-stretch: 78%; }
 h5 { font-size: 18px; font-weight: 600; }
 figcaption p { margin-top: 10px; color: var(--soft); }
 
@@ -155,7 +174,7 @@ figcaption p { margin-top: 10px; color: var(--soft); }
 }
 
 /* Broker CRM: the words on the left, and Claude's summary on the right edge of the page, where that panel opens in the app */
-.crm { --out: max(0px, calc((100vw - 1560px) / 2)); display: grid; grid-template-columns: minmax(0, 1fr) min(44vw, 620px); grid-template-rows: auto 1fr; column-gap: clamp(28px, 4.4vw, 72px); padding: var(--sec) var(--out) 0 0; }
+.crm { --out: max(0px, calc((100vw - 1560px) / 2)); display: grid; grid-template-columns: minmax(0, 1fr) min(44vw, 620px); grid-template-rows: auto 1fr; column-gap: clamp(28px, 4.4vw, 72px); padding: var(--sec) var(--out) 0 0; } /* ends on the check, so no space below */
 .crm-head, .side { padding-left: var(--gutter); }
 .crm .pitch { max-width: 21em; margin-top: 18px; }
 .screen { grid-area: 1 / 2 / 3 / 3; }
@@ -166,12 +185,12 @@ figcaption p { margin-top: 10px; color: var(--soft); }
 .side .links { margin-bottom: -6px; }
 .side .facts { margin: 16px 0 8px; }
 
-/* The best part of the CRM gets a band of its own. Its bars are grey, because black wouldn't show */
-.proof { --text: var(--recess-text); --soft: var(--recess-soft); --rule: #3a3e47; --bar: #7d8492; --cols: 11fr 13fr; --gap: clamp(32px, 6vw, 104px);
-  grid-column: 1 / 3; display: grid; grid-template-columns: var(--cols); column-gap: var(--gap); margin: clamp(44px, 5.2vw, 84px) calc(-1 * var(--out)) 0 0; padding: clamp(44px, 5.2vw, 84px) var(--gutter); background: var(--recess); color: var(--text); }
+/* The best part of the CRM gets a darker band. Its bars are pale, because black wouldn't show */
+.proof { --cols: 11fr 13fr; --gap: clamp(32px, 6vw, 104px);
+  grid-column: 1 / 3; display: grid; grid-template-columns: var(--cols); column-gap: var(--gap); margin: clamp(44px, 5.2vw, 84px) calc(-1 * var(--out)) 0 0; padding: clamp(44px, 5.2vw, 84px) var(--gutter); background: var(--page); }
 .proof figcaption { grid-column: 1 / 3; display: grid; grid-template-columns: var(--cols); column-gap: var(--gap); align-items: start; margin-bottom: clamp(24px, 3vw, 46px); }
 .proof h4 { grid-row: 1 / 3; margin-right: calc(var(--gap) / -2); }
-.proof figcaption p { margin-top: calc(clamp(33px, 4.6vw, 72px) * 0.17 - 7px); } /* level with the top of the heading's capitals */
+.proof figcaption p { margin-top: calc(var(--sub) * 0.18 - 7px); } /* level with the top of the heading's capitals */
 .proof .replay { justify-self: start; margin-top: 8px; }
 .sent dl { margin-top: 12px; font-size: 16px; font-stretch: 92%; }
 .sent dl div { display: grid; grid-template-columns: 6em minmax(0, 1fr); padding: 7px 0 5px; border-top: 1px solid var(--rule); line-height: 1.5; }
@@ -187,7 +206,7 @@ blockquote { display: grid; gap: 0.7em; margin-top: 10px; font-size: clamp(21px,
 .replay { position: relative; padding: 0; border: 0; background: none; color: var(--text); font: 600 16px/1.45 var(--font-sans); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.22em; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .replay::before { content: ''; position: absolute; inset: -11px -12px; } /* a finger-sized target */
 .replay:active { opacity: 0.7; }
-.plate .replay { margin-left: 10px; color: var(--recess-text); font-size: 15px; }
+.plate .replay { margin-left: 10px; font-size: 15px; }
 @media (prefers-reduced-motion: reduce) { .replay { display: none; } }
 
 /* The check, played once by src/scripts/proof.js */
@@ -202,26 +221,25 @@ blockquote { display: grid; gap: 0.7em; margin-top: 10px; font-size: clamp(21px,
   [data-play='armed'] .verdict { opacity: 0; }
 }
 
-/* PiDog: the doorway again, cut into the page from the left. The text beside it hangs from the top and sits on the floor. */
-.dog { display: grid; grid-template-columns: 8.6fr 3.4fr; grid-template-rows: auto auto 1fr; column-gap: clamp(24px, 3vw, 48px); padding-top: var(--sec); }
+/* PiDog: the robot stands straight on the section's black, with the words beside it */
+.dog { display: grid; grid-template-columns: 8.6fr 3.4fr; grid-template-rows: auto auto 1fr; column-gap: clamp(24px, 3vw, 48px); box-shadow: 0 min(100vh, 900px) var(--page); } /* the shadow puts black behind CampusCrave until it opens, so its cream line shows */
 .dog-intro { grid-area: 1 / 2; display: grid; align-content: start; gap: 14px; padding-right: var(--gutter); }
-.dog .facts { grid-area: 2 / 2; margin: 22px var(--gutter) 22px 0; }
-.built { grid-area: 3 / 2; align-self: end; padding-right: var(--gutter); }
+.dog .facts { grid-area: 2 / 2 / 4 / 3; margin: 22px var(--gutter) 0 0; }
+.built { grid-area: 3 / 1; align-self: end; padding: 14px 0 0 var(--gutter); }
 /* The text beside the robot is never much taller than the robot: what doesn't fit goes underneath */
-@media (max-width: 1399px) { .built { grid-area: 4 / 1 / 5 / 3; padding: 14px var(--gutter) 0; } }
-@media (max-width: 1239px) { .built { grid-area: 3 / 2; padding: 0 var(--gutter) 0 0; } .dog .facts { grid-area: 4 / 1 / 5 / 3; margin: 26px var(--gutter) 0; } }
-.plate { --side: clamp(20px, 3.4vw, 56px); position: relative; grid-area: 1 / 1 / 4 / 2; padding: clamp(36px, 4vw, 64px) 0 20px var(--gutter); background: var(--recess); color: var(--recess-text); }
-.plate::after { content: ''; position: absolute; inset: 0 0 0 auto; width: var(--side); background: var(--recess-side); clip-path: polygon(0 7%, 100% 0, 100% 100%, 0 93%); }
+@media (max-width: 1239px) { .built { grid-area: 3 / 2; padding: 16px var(--gutter) 0 0; } .dog .facts { grid-area: 4 / 1 / 5 / 3; margin: 26px var(--gutter) 0; } }
+.plate { position: relative; grid-area: 1 / 1 / 3 / 2; padding-left: var(--gutter); }
+@media (max-width: 1239px) { .plate { grid-row-end: 4; } }
 .kit { position: relative; width: 61%; margin-left: 3%; }
 .kit img { width: 100%; }
 .leaders { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: var(--yellow); stroke-width: 2.5; }
 .leaders circle { fill: var(--yellow); }
 .leaders.narrow { display: none; }
 .kit-layer, .kit-lights { position: absolute; left: 0; top: 0; width: 100%; height: 100%; max-width: none; overflow: visible; pointer-events: none; }
-.kit-shake { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; background: none; color: var(--recess-text); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.kit-shake { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; background: none; color: var(--text); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 /* Only the robot itself can be clicked, not the space around it. The keyboard's focus ring shows in full. */
 .kit-shake:not(:focus-visible) { clip-path: polygon(74% 0, 74% 8%, 86% 8%, 86% 25%, 80% 25%, 80% 42%, 91% 42%, 91% 67%, 100% 67%, 100% 75%, 97% 75%, 97% 92%, 39% 92%, 39% 100%, 0 100%, 0 75%, 19% 75%, 19% 67%, 5% 67%, 5% 42%, 18% 42%, 18% 33%, 25% 33%, 25% 25%, 46% 25%, 46% 0); }
-.kit-tip { display: block; color: var(--recess-text); }
+.kit-tip { display: block; color: var(--text); }
 @media (prefers-reduced-motion: reduce) { .kit-shake, .kit-tip { display: none; } }
 .kit-rig { opacity: 0.01; } /* the moving copies: not 0, or the browser stops keeping them ready */
 .kit.moving .kit-rig { opacity: 1; }
@@ -240,13 +258,13 @@ blockquote { display: grid; gap: 0.7em; margin-top: 10px; font-size: clamp(21px,
   .kit[data-play='armed'] .leaders path { stroke-dashoffset: 1; }
   .kit[data-play='armed'] :is(li, .leaders circle) { opacity: 0; }
 }
-.kit li { position: absolute; width: 40%; font-size: 16px; line-height: 1.35; color: var(--recess-soft); }
-.kit li b { display: block; color: var(--recess-text); font-weight: 600; }
+.kit li { position: absolute; width: 40%; font-size: 16px; line-height: 1.35; color: var(--soft); }
+.kit li b { display: block; color: var(--text); font-weight: 600; }
 .eyes { left: 108%; top: 3.4%; }
 .cam { left: 108%; top: 19.4%; }
 .lit { left: 108%; top: 49.2%; }
 .kit .pi { left: -5%; top: 1.8%; width: 31%; }
-.plate figcaption { margin-top: 16px; font-size: 15px; color: var(--recess-soft); }
+.plate figcaption { margin-top: 16px; font-size: 15px; color: var(--soft); }
 
 /* 13 seconds spans the full width and leaves the page; 1 and 2 seconds are 1/13 and 2/13 of it */
 .time { grid-column: 1 / 3; padding: clamp(44px, 4.5vw, 72px) var(--gutter) 0; }
@@ -265,10 +283,9 @@ blockquote { display: grid; gap: 0.7em; margin-top: 10px; font-size: clamp(21px,
 .play button { min-width: 10.4em; min-height: 46px; padding: 2px 18px 0; border: 2px solid var(--text); border-radius: 0; background: none; color: var(--text); font: 600 18px/1 var(--font-sans); cursor: pointer; touch-action: manipulation; }
 
 /* CampusCrave: one order, screen by screen, ending on the largest: the food on its way */
-.crave { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: auto 1fr; column-gap: clamp(20px, 4vw, 64px); padding: var(--sec) var(--gutter) 0; }
-.crave h3 { font-size: clamp(50px, 6.6vw, 108px); }
-.crave .pitch { grid-row: 2; margin-top: 18px; }
-.crave-text { grid-column: 2 / 4; grid-row: 1 / 3; align-content: start; display: grid; gap: 8px; padding-top: calc(clamp(50px, 6.6vw, 108px) * 0.11 - 6.8px); /* level with the top of the heading's capitals */ max-width: 36em; }
+.crave { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: clamp(20px, 4vw, 64px); padding-inline: var(--gutter); }
+.crave h3 { grid-column: 1 / -1; margin-bottom: 22px; }
+.crave-text { grid-column: 2 / 4; align-content: start; display: grid; gap: 8px; padding-top: 3px; max-width: 36em; }
 .screens { grid-column: 1 / 4; display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(20px, 4vw, 64px); margin-top: clamp(28px, 3.4vw, 52px); }
 .screens img { width: 100%; border: 1px solid var(--rule); }
 .screens figcaption { margin-top: 10px; font-weight: 600; }
@@ -340,8 +357,7 @@ blockquote { display: grid; gap: 0.7em; margin-top: 10px; font-size: clamp(21px,
   .sent dl div { padding: 4px 0 2px; }
 
   /* The labels stay tied to the robot: three beside it, one above its back */
-  .plate { padding: 24px 0 14px; }
-  .plate::after { width: 10px; }
+  .plate { padding: 0; }
   .kit { width: 63%; margin: max(74px, 20.5vw) 0 0 1%; }
   .leaders { stroke-width: 5; }
   .leaders.wide { display: none; }
