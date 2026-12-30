@@ -172,7 +172,8 @@ export function mount(kit) {
   }
   const lower = () => { if (!done && build()) { rig.head.style.transform = 'rotate(9deg)'; rig.arm.style.transform = 'rotate(15deg)'; } };
   const io = new IntersectionObserver(async ([e]) => {
-    if (!e.isIntersecting || done) return;
+    // Three quarters of the robot, so its paw is showing, or of the screen where the robot is taller than that.
+    if (done || e.intersectionRect.height < 0.75 * Math.min(e.boundingClientRect.height, innerHeight)) return;
     io.disconnect();
     const mine = turnNo;
     lower();
@@ -187,7 +188,7 @@ export function mount(kit) {
     if (mine !== turnNo) return; // a replay has started since
     finish();
     if (asked) { asked = false; shake(); }
-  }, { threshold: 0.45 });
+  }, { threshold: Array.from({ length: 21 }, (_, i) => i / 20) });
   function arm() {
     done = false; asked = false; turnNo++;
     kit.dataset.play = 'armed';
