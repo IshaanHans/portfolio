@@ -358,7 +358,7 @@ blockquote { display: grid; gap: 0.7em; margin-top: 10px; font-size: clamp(21px,
 
   /* The labels stay tied to the robot: three beside it, one above its back */
   .plate { padding: 0; }
-  .kit { width: 63%; margin: max(74px, 20.5vw) 0 0 1%; }
+  .kit { width: 63%; margin: 84px 0 0 1%; }
   .leaders { stroke-width: 5; }
   .leaders.wide { display: none; }
   .leaders.narrow { display: block; }
@@ -366,7 +366,7 @@ blockquote { display: grid; gap: 0.7em; margin-top: 10px; font-size: clamp(21px,
   .eyes { left: 106%; top: -8.6%; }
   .cam { left: 106%; top: 24.8%; }
   .lit { left: 106%; top: 64%; }
-  .kit .pi { left: 6%; top: -23%; width: 46%; }
+  .kit .pi { left: 6%; top: auto; bottom: calc(96.7% + 5px); width: 46%; } /* ends just above its line, however many lines it takes */
   .plate figcaption { margin: 12px var(--gutter) 0; }
   .dog .facts { margin-top: 18px; }
   .track { height: 48px; }
